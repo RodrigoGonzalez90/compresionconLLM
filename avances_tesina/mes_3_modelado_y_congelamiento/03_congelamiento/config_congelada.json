@@ -1,0 +1,23 @@
+{
+  "fecha_congelamiento": null,
+  "tag_codigo": "v1.0-freeze",
+  "metodo_propuesto": {
+    "modelo": null,
+    "modelo_sha256": null,
+    "vocabulario": "es29k",
+    "vocabulario_sha256": null,
+    "codificador": "aritmetico",
+    "memoria": {"activa": null, "w_max": 0.5, "k": 4.0, "extras_max": 16, "cada": 5},
+    "top_k_arit": 256,
+    "top_k_rank": 64,
+    "build_llama_cpp": null,
+    "hilos": 4
+  },
+  "modelos_comparados": {"A": null, "B": null},
+  "comparador_por_estrato": {"E1": null, "E2": null, "E3": null, "E4": null},
+  "margenes": {"d1_pp": 5, "d3_pct": 20, "d4a_pct": 15, "d4b_pp": 1, "d5a_pct": 10, "d5b_pct": 3},
+  "particion_prueba": {"semilla": null, "sha256": null},
+  "semilla_bootstrap": null,
+  "remuestreos_bootstrap": 10000,
+  "alfa": 0.05
+}

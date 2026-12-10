@@ -1,0 +1,12 @@
+# Datos sensibles: NUNCA al repositorio
+datos_privados/
+originales/
+**/originales/
+**/*nombres_a_cambiar*
+**/*a_cambiar*.txt
+corpus_prueba.csv
+**/particiones/corpus_prueba.csv
+# Salidas intermedias
+**/demo/
+**/__pycache__/
+*.pyc

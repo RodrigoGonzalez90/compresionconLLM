@@ -1,0 +1,3 @@
+codigo,tipo_fuente,estrato,via,fecha_contacto,estado,consentimiento_firmado,publicable,mensajes_recibidos,mensajes_eliminados,revisor_anonimizacion,fecha_anonimizacion,observaciones
+P-001,voluntario,E1,1,,por_contactar,no,,0,0,,,ejemplo (borrar esta fila)
+ORG-001,organizacion,E2,2,,por_contactar,no,,0,0,,,ejemplo (borrar esta fila)

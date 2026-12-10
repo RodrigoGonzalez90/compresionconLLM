@@ -1,0 +1,11 @@
+id,referencia,año,tipo_dato,tamaño_unidad_texto,idioma,modelo,codificador,lineas_base,lineas_base_con_info_previa,mide_paquete_con_cabecera,mide_costo_computo,trata_determinismo,lora,metrica_principal,resultado_clave,limitaciones_declaradas,relevancia_para_la_tesis,leido_completo,revisor
+1,"Delétang et al.",2024,,,en,"modelos grandes y pequeños","aritmético",,,,,,,,"Equivalencia predicción-compresión",,,no,
+2,"Valmeekam et al. (LLMZip)",2023,,,en,"LLaMA","rank + aritmético",,,,,,,,,,,no,
+3,"Goyal et al. (DeepZip)",2018,,,en,"RNN","aritmético",,,,,,,,,,,no,
+4,"Mittu et al. (FineZip)",2024,,,en,"LLM + ajuste fino","aritmético",,,,,,sí,,,,,no,
+5,"Haddadi y Teahan",2026,,,"varios incl. es",,,,,,,,,,,,,no,
+6,"Isbarov",2024,,,multilingüe,,,,,,,,,,,,,no,
+7,"Shan y Fang (DRAC)",2022,,,,"RNN delta","aritmético",,,,,,,,,,,no,
+8,"Dias et al.",2026,,,,"ninguno (clásicos)",,,,,,,,sí,,,,,no,
+9,"Sun et al.",2025,,,,,,,,,,,,,,,,,no,
+10,"Bellard (NNCP)",2019,,,en,"redes neuronales","aritmético",,,,,sí,,,,,,,no,
