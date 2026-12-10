@@ -1,0 +1,184 @@
+{
+ "n": 368,
+ "metodos": {
+  "LM": [
+   67.46494565217392,
+   65.91627038043478,
+   68.95021059782609
+  ],
+  "zstd-22": [
+   8.811684782608696,
+   6.558919836956521,
+   11.015339673913044
+  ],
+  "gzip-9": [
+   -5.093206521739132,
+   -8.787377717391305,
+   -1.6986956521739143
+  ],
+  "LZMA-9": [
+   -54.866304347826095,
+   -63.439089673913045,
+   -47.328002717391314
+  ],
+  "zstd+dict (validaci\u00f3n cruzada)": [
+   26.550271739130434,
+   22.959884510869568,
+   30.07243885869565
+  ]
+ },
+ "victorias": {
+  "LM": 292,
+  "gzip-9": 0,
+  "LZMA-9": 0,
+  "zstd-22": 0,
+  "zstd+dict": 74
+ },
+ "lm_no_gana": {
+  "operativo|zstd+dict": 14,
+  "telemetria|zstd+dict": 20,
+  "tecnico|zstd+dict": 40
+ },
+ "contrastes": [
+  [
+   "Spearman bytes vs ratio: LZMA-9",
+   1.5876699007050573e-286,
+   1.905203880846069e-285
+  ],
+  [
+   "Spearman bytes vs ratio: gzip-9",
+   7.584313306578245e-216,
+   8.342744637236069e-215
+  ],
+  [
+   "Spearman bytes vs ratio: zstd-22",
+   7.96420507101439e-180,
+   7.96420507101439e-179
+  ],
+  [
+   "Spearman bytes vs ratio: zstd+dict",
+   5.4824168113409475e-24,
+   1.0964833622681895e-23
+  ],
+  [
+   "Wilcoxon pareado: LM vs zstd-22",
+   4.627504247888073e-62,
+   4.164753823099265e-61
+  ],
+  [
+   "Wilcoxon pareado: LM vs zstd+dict",
+   3.7302119028090685e-46,
+   1.8651059514045342e-45
+  ],
+  [
+   "Wilcoxon pareado: LM vs gzip-9",
+   4.627965978986638e-62,
+   4.164753823099265e-61
+  ],
+  [
+   "Wilcoxon pareado: LM vs LZMA-9",
+   4.628119899443272e-62,
+   4.164753823099265e-61
+  ],
+  [
+   "Spearman bytes vs ratio: LM",
+   6.727070874567977e-51,
+   4.036242524740786e-50
+  ],
+  [
+   "Kruskal-Wallis: LM por dominio",
+   1.8183042200087784e-36,
+   7.273216880035114e-36
+  ],
+  [
+   "Kruskal-Wallis: LM por tama\u00f1o",
+   5.91578267777185e-35,
+   1.774734803331555e-34
+  ],
+  [
+   "Mann-Whitney unilateral: antes > despu\u00e9s del corte",
+   0.9992837361833313,
+   0.9992837361833313
+  ]
+ ],
+ "pre_post_bilateral_p": 0.0014420311732183378,
+ "pre_post": {
+  "pre_n": 342,
+  "pre_media": 66.76228070175439,
+  "post_n": 26,
+  "post_media": 76.7076923076923
+ },
+ "dominio_vs_zstd_dict": {
+  "lm": 57.537333333333336,
+  "zstd_dict_cv": 54.178000000000004,
+  "lm_gana": 74,
+  "wilcoxon_p": 0.1160346883293508
+ },
+ "dominios": {
+  "narrativo": {
+   "n": 192,
+   "media": 73.96927083333334,
+   "ic": [
+    71.91084635416667,
+    75.97617187499999
+   ],
+   "vs_gzip_pp": 78.06614583333334,
+   "vs_zstd_pp": 63.80572916666667,
+   "zstd_dict_media": 6.765625,
+   "vs_zstd_dict_pp": 67.20364583333334,
+   "lm_gana_vs_zstd_dict": 192
+  },
+  "narrativo_postcut": {
+   "n": 26,
+   "media": 76.7076923076923,
+   "ic": [
+    74.79221153846153,
+    78.4385576923077
+   ],
+   "vs_gzip_pp": 71.6576923076923,
+   "vs_zstd_pp": 60.607692307692304,
+   "zstd_dict_media": 13.261538461538464,
+   "vs_zstd_dict_pp": 63.446153846153834,
+   "lm_gana_vs_zstd_dict": 26
+  },
+  "operativo": {
+   "n": 50,
+   "media": 66.036,
+   "ic": [
+    64.54995,
+    67.49615000000001
+   ],
+   "vs_gzip_pp": 69.048,
+   "vs_zstd_pp": 55.722,
+   "zstd_dict_media": 56.583999999999996,
+   "vs_zstd_dict_pp": 9.452000000000005,
+   "lm_gana_vs_zstd_dict": 36
+  },
+  "tecnico": {
+   "n": 50,
+   "media": 58.562,
+   "ic": [
+    55.45365000000001,
+    61.40245
+   ],
+   "vs_gzip_pp": 61.413999999999994,
+   "vs_zstd_pp": 49.123999999999995,
+   "zstd_dict_media": 66.084,
+   "vs_zstd_dict_pp": -7.522000000000006,
+   "lm_gana_vs_zstd_dict": 9
+  },
+  "telemetria": {
+   "n": 50,
+   "media": 48.013999999999996,
+   "ic": [
+    46.479949999999995,
+    49.49400000000001
+   ],
+   "vs_gzip_pp": 66.53,
+   "vs_zstd_pp": 50.312,
+   "zstd_dict_media": 39.866,
+   "vs_zstd_dict_pp": 8.147999999999996,
+   "lm_gana_vs_zstd_dict": 29
+  }
+ }
+}

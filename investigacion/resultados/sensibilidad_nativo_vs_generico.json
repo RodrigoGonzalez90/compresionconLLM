@@ -1,0 +1,58 @@
+{
+ "A": "nativo",
+ "B": "generico",
+ "llama_cpp": [
+  "0.3.35",
+  "0.3.35"
+ ],
+ "mensajes": 59,
+ "tokens": 2198,
+ "paquetes_identicos": 0,
+ "bytes_A": 1790,
+ "bytes_B": 1791,
+ "top64_distinto": 2198,
+ "tablas_distintas": 2197,
+ "mensajes_con_tabla_distinta": 59,
+ "dlogprob_mediana": 0.0,
+ "dlogprob_p99": 0.0,
+ "dlogprob_max": 0.0,
+ "dfreq_max_en_tablas_distintas": 9703,
+ "redondeo": [
+  {
+   "paso_nats": 0,
+   "tablas_distintas": 2197,
+   "bits_totales_A": 12673.905080305138,
+   "costo_extra_pct": 0.0
+  },
+  {
+   "paso_nats": 0.0009765625,
+   "tablas_distintas": 2197,
+   "bits_totales_A": 12673.883569827301,
+   "costo_extra_pct": -0.00016972257327330098
+  },
+  {
+   "paso_nats": 0.00390625,
+   "tablas_distintas": 2197,
+   "bits_totales_A": 12674.14898438291,
+   "costo_extra_pct": 0.0019244587696309878
+  },
+  {
+   "paso_nats": 0.015625,
+   "tablas_distintas": 2197,
+   "bits_totales_A": 12674.95433570802,
+   "costo_extra_pct": 0.008278864298216781
+  },
+  {
+   "paso_nats": 0.0625,
+   "tablas_distintas": 2197,
+   "bits_totales_A": 12677.111546847562,
+   "costo_extra_pct": 0.02529975190841416
+  },
+  {
+   "paso_nats": 0.25,
+   "tablas_distintas": 2189,
+   "bits_totales_A": 12749.531647895737,
+   "costo_extra_pct": 0.5967108567675794
+  }
+ ]
+}

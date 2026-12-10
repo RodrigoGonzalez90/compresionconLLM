@@ -1,0 +1,305 @@
+{
+ "emisor": "nativo",
+ "receptor": "generico",
+ "mensajes": 59,
+ "fallos": 59,
+ "crc_detecta": 59,
+ "crc_no_detecta": 0,
+ "detalle": [
+  {
+   "i": 0,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 1,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 2,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 3,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 4,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 5,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 6,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 7,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 8,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 9,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 10,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 11,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 12,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 13,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 14,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 15,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 16,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 17,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 18,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 19,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 20,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 21,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 22,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 23,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 24,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 25,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 26,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 27,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 28,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 29,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 30,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 31,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 32,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 33,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 34,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 35,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 36,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 37,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 38,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 39,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 40,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 41,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 42,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 43,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 44,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 45,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 46,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 47,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 48,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 49,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 50,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 51,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 52,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 53,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 54,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 55,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 56,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 57,
+   "ok": false,
+   "crc_ok": false
+  },
+  {
+   "i": 58,
+   "ok": false,
+   "crc_ok": false
+  }
+ ]
+}

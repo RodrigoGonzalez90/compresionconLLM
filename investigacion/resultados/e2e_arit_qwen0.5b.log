@@ -1,0 +1,9 @@
+
+258 mensajes, fallos=0, 1552s  (enc 4 hilos / dec 1 hilo, instancias distintas)
+grupo       n    orig    rank    arit  rank%  arit%  ahorro
+wiki      192   44290   14327    8683   32.3   19.6   39.4%
+postcut    26    4407    1700    1048   38.6   23.8   38.4%
+chat       35    4500    1961    1210   43.6   26.9   38.3%
+borde       5     790     104      42   13.2    5.3   59.6%
+
+[exited with code 0]

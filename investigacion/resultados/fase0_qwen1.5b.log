@@ -1,0 +1,7 @@
+corpus: 253 mensajes
+
+== qwen1.5b-q4km  vocab=151936  47.9 ms/tok
+  wiki     n=192 tok=12306  rank  28.4%  arit-top64  18.1%  ideal  15.5%
+  TODO     n=253 tok=14883  rank  29.8%  arit-top64  19.2%  ideal  16.4%
+  postcut  n= 26 tok= 1303  rank  34.8%  arit-top64  22.4%  ideal  19.2%
+  chat     n= 35 tok= 1274  rank  38.9%  arit-top64  26.1%  ideal  22.2%

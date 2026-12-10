@@ -1,0 +1,243 @@
+{
+ "nombre": "qwen0.5b_podado",
+ "modelo": "qwen2.5:0.5b",
+ "podado": true,
+ "vocab": 29668,
+ "id_bits": 15,
+ "ks": [
+  16,
+  32,
+  64,
+  128,
+  256,
+  512,
+  1024
+ ],
+ "textos_por_grupo": {
+  "wiki": 192,
+  "postcut": 26,
+  "chat": 35
+ },
+ "resultados": {
+  "wiki": {
+   "tokens": 12358,
+   "bits_por_token_ideal": 4.216429727132291,
+   "k": {
+    "16": {
+     "bits_por_token": 5.346730244991083,
+     "exceso_sobre_ideal_pct": 26.807052198342717,
+     "fuera_del_topk_pct": 22.131412849975725,
+     "bits_en_escapes_pct": 68.68500963216445,
+     "cobertura_media_pct": 81.15677603769758
+    },
+    "32": {
+     "bits_por_token": 5.038329006048534,
+     "exceso_sobre_ideal_pct": 19.492777826401465,
+     "fuera_del_topk_pct": 18.020715326104547,
+     "bits_en_escapes_pct": 60.26634477938768,
+     "cobertura_media_pct": 85.1845789904452
+    },
+    "64": {
+     "bits_por_token": 4.798527795570189,
+     "exceso_sobre_ideal_pct": 13.805473021218816,
+     "fuera_del_topk_pct": 14.387441333549118,
+     "bits_en_escapes_pct": 51.38807090826669,
+     "cobertura_media_pct": 88.68844427544322
+    },
+    "128": {
+     "bits_por_token": 4.626306143874605,
+     "exceso_sobre_ideal_pct": 9.720935560832466,
+     "fuera_del_topk_pct": 11.296326266386147,
+     "bits_en_escapes_pct": 42.85517811377836,
+     "cobertura_media_pct": 91.76301957096305
+    },
+    "256": {
+     "bits_por_token": 4.482912606499994,
+     "exceso_sobre_ideal_pct": 6.32010721423657,
+     "fuera_del_topk_pct": 8.367049684414955,
+     "bits_en_escapes_pct": 33.51132681225624,
+     "cobertura_media_pct": 94.38690990876219
+    },
+    "512": {
+     "bits_por_token": 4.374006397556324,
+     "exceso_sobre_ideal_pct": 3.7372061346129914,
+     "fuera_del_topk_pct": 5.7695419970869075,
+     "bits_en_escapes_pct": 24.34747437146304,
+     "cobertura_media_pct": 96.48320969054521
+    },
+    "1024": {
+     "bits_por_token": 4.300666421094051,
+     "exceso_sobre_ideal_pct": 1.997820417110363,
+     "fuera_del_topk_pct": 3.617090144036252,
+     "bits_en_escapes_pct": 16.089762741953574,
+     "cobertura_media_pct": 98.01415251367328
+    }
+   }
+  },
+  "TODOS": {
+   "tokens": 14947,
+   "bits_por_token_ideal": 4.348964733337172,
+   "k": {
+    "16": {
+     "bits_por_token": 5.5445518356770505,
+     "exceso_sobre_ideal_pct": 27.491303692923875,
+     "fuera_del_topk_pct": 23.32240583394661,
+     "bits_en_escapes_pct": 69.74705556571072,
+     "cobertura_media_pct": 80.53102921842259
+    },
+    "32": {
+     "bits_por_token": 5.218340750928756,
+     "exceso_sobre_ideal_pct": 19.99041314194492,
+     "fuera_del_topk_pct": 18.98039740416137,
+     "bits_en_escapes_pct": 61.22960788039525,
+     "cobertura_media_pct": 84.68292965029256
+    },
+    "64": {
+     "bits_por_token": 4.96979092134822,
+     "exceso_sobre_ideal_pct": 14.27526379444004,
+     "fuera_del_topk_pct": 15.186994045627886,
+     "bits_en_escapes_pct": 52.3577386748139,
+     "cobertura_media_pct": 88.29800961015886
+    },
+    "128": {
+     "bits_por_token": 4.778928194208643,
+     "exceso_sobre_ideal_pct": 9.886570419290086,
+     "fuera_del_topk_pct": 11.815079949153676,
+     "bits_en_escapes_pct": 43.33652404194233,
+     "cobertura_media_pct": 91.4708072894628
+    },
+    "256": {
+     "bits_por_token": 4.620038039696285,
+     "exceso_sobre_ideal_pct": 6.2330536801365355,
+     "fuera_del_topk_pct": 8.630494413594702,
+     "bits_en_escapes_pct": 33.5036702844754,
+     "cobertura_media_pct": 94.17848095204249
+    },
+    "512": {
+     "bits_por_token": 4.515365884476526,
+     "exceso_sobre_ideal_pct": 3.8262244313870486,
+     "fuera_del_topk_pct": 6.0747976182511545,
+     "bits_en_escapes_pct": 24.8000907012772,
+     "cobertura_media_pct": 96.3435217135173
+    },
+    "1024": {
+     "bits_por_token": 4.435766782641324,
+     "exceso_sobre_ideal_pct": 1.995924424007578,
+     "fuera_del_topk_pct": 3.7733324412925673,
+     "bits_en_escapes_pct": 16.25873354248829,
+     "cobertura_media_pct": 97.92796893321409
+    }
+   }
+  },
+  "postcut": {
+   "tokens": 1313,
+   "bits_por_token_ideal": 4.703007470550444,
+   "k": {
+    "16": {
+     "bits_por_token": 6.127960586330727,
+     "exceso_sobre_ideal_pct": 30.29876360399455,
+     "fuera_del_topk_pct": 27.646610814927648,
+     "bits_en_escapes_pct": 74.96896697590205,
+     "cobertura_media_pct": 79.10037483676992
+    },
+    "32": {
+     "bits_por_token": 5.659107267393464,
+     "exceso_sobre_ideal_pct": 20.329540253337463,
+     "fuera_del_topk_pct": 21.62985529322163,
+     "bits_en_escapes_pct": 64.34877092355367,
+     "cobertura_media_pct": 83.30749141246608
+    },
+    "64": {
+     "bits_por_token": 5.387035629195397,
+     "exceso_sobre_ideal_pct": 14.544483778268248,
+     "fuera_del_topk_pct": 17.364813404417365,
+     "bits_en_escapes_pct": 55.30202766514772,
+     "cobertura_media_pct": 87.07336620504816
+    },
+    "128": {
+     "bits_por_token": 5.122021684355346,
+     "exceso_sobre_ideal_pct": 8.909494965268694,
+     "fuera_del_topk_pct": 12.947448591012947,
+     "bits_en_escapes_pct": 44.195097435055594,
+     "cobertura_media_pct": 90.44021432802352
+    },
+    "256": {
+     "bits_por_token": 4.951753979542359,
+     "exceso_sobre_ideal_pct": 5.289094490058321,
+     "fuera_del_topk_pct": 9.52018278750952,
+     "bits_en_escapes_pct": 34.5270207382806,
+     "cobertura_media_pct": 93.35087852686746
+    },
+    "512": {
+     "bits_por_token": 4.888302260371388,
+     "exceso_sobre_ideal_pct": 3.9399212308556475,
+     "fuera_del_topk_pct": 7.53998476770754,
+     "bits_en_escapes_pct": 28.412278353281916,
+     "cobertura_media_pct": 95.73147901642734
+    },
+    "1024": {
+     "bits_por_token": 4.81385219914283,
+     "exceso_sobre_ideal_pct": 2.3568903363747395,
+     "fuera_del_topk_pct": 5.102817974105103,
+     "bits_en_escapes_pct": 20.309258632639857,
+     "cobertura_media_pct": 97.52249153421431
+    }
+   }
+  },
+  "chat": {
+   "tokens": 1276,
+   "bits_por_token_ideal": 5.268251169637244,
+   "k": {
+    "16": {
+     "bits_por_token": 6.860118863960334,
+     "exceso_sobre_ideal_pct": 30.216245259861086,
+     "fuera_del_topk_pct": 30.407523510971785,
+     "bits_en_escapes_pct": 72.96393681687894,
+     "cobertura_media_pct": 75.94283957148586
+    },
+    "32": {
+     "bits_por_token": 6.508198671862247,
+     "exceso_sobre_ideal_pct": 23.536226013126505,
+     "fuera_del_topk_pct": 25.54858934169279,
+     "bits_en_escapes_pct": 65.66091774272287,
+     "cobertura_media_pct": 81.23980101444877
+    },
+    "64": {
+     "bits_por_token": 6.199122744985939,
+     "exceso_sobre_ideal_pct": 17.669460801596347,
+     "fuera_del_topk_pct": 20.689655172413794,
+     "bits_en_escapes_pct": 56.99435631154169,
+     "cobertura_media_pct": 85.77682246073316
+    },
+    "128": {
+     "bits_por_token": 5.904023449275601,
+     "exceso_sobre_ideal_pct": 12.067994846231578,
+     "fuera_del_topk_pct": 15.67398119122257,
+     "bits_en_escapes_pct": 46.22300031113759,
+     "cobertura_media_pct": 89.70122201014193
+    },
+    "256": {
+     "bits_por_token": 5.60675675005845,
+     "exceso_sobre_ideal_pct": 6.425388037156066,
+     "fuera_del_topk_pct": 10.266457680250785,
+     "bits_en_escapes_pct": 32.51437469462751,
+     "cobertura_media_pct": 93.01145660809227
+    },
+    "512": {
+     "bits_por_token": 5.5006755065845985,
+     "exceso_sobre_ideal_pct": 4.411793011823284,
+     "fuera_del_topk_pct": 7.523510971786834,
+     "bits_en_escapes_pct": 24.982664225878214,
+     "cobertura_media_pct": 95.62044024107874
+    },
+    "1024": {
+     "bits_por_token": 5.3551587231857525,
+     "exceso_sobre_ideal_pct": 1.6496471172328775,
+     "fuera_del_topk_pct": 3.9184952978056424,
+     "bits_en_escapes_pct": 13.826294278481832,
+     "cobertura_media_pct": 97.51051998147058
+    }
+   }
+  }
+ }
+}

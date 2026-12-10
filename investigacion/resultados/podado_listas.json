@@ -1,0 +1,101 @@
+{
+ "ms_ref": 19.95234693000384,
+ "filas": [
+  {
+   "lista": "es29k",
+   "n": 29668,
+   "huella": "d4b824be2008",
+   "ms_tok": 15.1,
+   "mb": 281,
+   "grupos": {
+    "wiki": {
+     "ratio": 17.21,
+     "tokens": 12358,
+     "bytes_tx": 7623
+    },
+    "postcut": {
+     "ratio": 20.49,
+     "tokens": 1313,
+     "bytes_tx": 903
+    },
+    "chat": {
+     "ratio": 22.6,
+     "tokens": 1276,
+     "bytes_tx": 1017
+    }
+   }
+  },
+  {
+   "lista": "mezcla_24000",
+   "n": 24000,
+   "huella": "9b56d731f57c",
+   "ms_tok": 15.0,
+   "mb": 272,
+   "grupos": {
+    "wiki": {
+     "ratio": 17.27,
+     "tokens": 12368,
+     "bytes_tx": 7651
+    },
+    "postcut": {
+     "ratio": 20.51,
+     "tokens": 1306,
+     "bytes_tx": 904
+    },
+    "chat": {
+     "ratio": 22.67,
+     "tokens": 1276,
+     "bytes_tx": 1020
+    }
+   }
+  },
+  {
+   "lista": "mezcla_29668",
+   "n": 29668,
+   "huella": "48fb594ef251",
+   "ms_tok": 17.5,
+   "mb": 281,
+   "grupos": {
+    "wiki": {
+     "ratio": 17.11,
+     "tokens": 12331,
+     "bytes_tx": 7580
+    },
+    "postcut": {
+     "ratio": 20.4,
+     "tokens": 1305,
+     "bytes_tx": 899
+    },
+    "chat": {
+     "ratio": 22.67,
+     "tokens": 1275,
+     "bytes_tx": 1020
+    }
+   }
+  },
+  {
+   "lista": "mezcla_40000",
+   "n": 40000,
+   "huella": "27616f0f71aa",
+   "ms_tok": 17.3,
+   "mb": 296,
+   "grupos": {
+    "wiki": {
+     "ratio": 17.32,
+     "tokens": 12311,
+     "bytes_tx": 7672
+    },
+    "postcut": {
+     "ratio": 20.74,
+     "tokens": 1305,
+     "bytes_tx": 914
+    },
+    "chat": {
+     "ratio": 22.89,
+     "tokens": 1274,
+     "bytes_tx": 1030
+    }
+   }
+  }
+ ]
+}

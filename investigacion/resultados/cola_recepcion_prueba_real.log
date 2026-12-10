@@ -1,0 +1,11 @@
+nodos listos en 0 s
+canal creado: 11762DF5
+[corto] POST /api/enviar tardó 2.47 s -> estado verificando (lossless/lossless, 53B -> 16B)
+[corto] emisor: confirmado  transiciones [(0.0, 'verificando'), (1.0, 'confirmado')]
+[corto] receptor: recibido  texto igual: True
+[largo] 39645 caracteres
+[largo] POST /api/enviar tardó 172.9 s (comprimir) -> estado verificando (40364B -> 6286B, 11277 tok, encode 172.8 s)
+[largo] emisor: confirmado tras 171.7 s de espera; transiciones [(0.0, 'verificando'), (171.7, 'confirmado')]
+[largo] receptor: recibido  decode 170.0 s  texto idéntico: True
+[largo] latencia de GET /api/estado en el receptor mientras descomprimía: 169 consultas, máx 46 ms, mediana 14 ms
+¿más que el tiempo de espera anterior (120 s)? True

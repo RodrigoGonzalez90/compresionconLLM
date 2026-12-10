@@ -1,0 +1,54 @@
+llama_context: n_ctx_seq (512) > n_ctx_train (0) -- possible training context overflow
+[qwen0.5b_podado] vocab 29668, id_bits 15, K = [16, 32, 64, 128, 256, 512, 1024]
+  25 textos
+  50 textos
+  75 textos
+  100 textos
+  125 textos
+  150 textos
+  175 textos
+  200 textos
+  225 textos
+  250 textos
+
+== wiki: 12358 tokens · cota ideal 4.216 bits/token
+     K  bits/tok  exceso %  fuera %  bits en escape %  cobertura %
+    16     5.347     26.81    22.13              68.7        81.16
+    32     5.038     19.49    18.02              60.3        85.18
+    64     4.799     13.81    14.39              51.4        88.69
+   128     4.626      9.72    11.30              42.9        91.76
+   256     4.483      6.32     8.37              33.5        94.39
+   512     4.374      3.74     5.77              24.3        96.48
+  1024     4.301      2.00     3.62              16.1        98.01
+
+== TODOS: 14947 tokens · cota ideal 4.349 bits/token
+     K  bits/tok  exceso %  fuera %  bits en escape %  cobertura %
+    16     5.545     27.49    23.32              69.7        80.53
+    32     5.218     19.99    18.98              61.2        84.68
+    64     4.970     14.28    15.19              52.4        88.30
+   128     4.779      9.89    11.82              43.3        91.47
+   256     4.620      6.23     8.63              33.5        94.18
+   512     4.515      3.83     6.07              24.8        96.34
+  1024     4.436      2.00     3.77              16.3        97.93
+
+== postcut: 1313 tokens · cota ideal 4.703 bits/token
+     K  bits/tok  exceso %  fuera %  bits en escape %  cobertura %
+    16     6.128     30.30    27.65              75.0        79.10
+    32     5.659     20.33    21.63              64.3        83.31
+    64     5.387     14.54    17.36              55.3        87.07
+   128     5.122      8.91    12.95              44.2        90.44
+   256     4.952      5.29     9.52              34.5        93.35
+   512     4.888      3.94     7.54              28.4        95.73
+  1024     4.814      2.36     5.10              20.3        97.52
+
+== chat: 1276 tokens · cota ideal 5.268 bits/token
+     K  bits/tok  exceso %  fuera %  bits en escape %  cobertura %
+    16     6.860     30.22    30.41              73.0        75.94
+    32     6.508     23.54    25.55              65.7        81.24
+    64     6.199     17.67    20.69              57.0        85.78
+   128     5.904     12.07    15.67              46.2        89.70
+   256     5.607      6.43    10.27              32.5        93.01
+   512     5.501      4.41     7.52              25.0        95.62
+  1024     5.355      1.65     3.92              13.8        97.51
+
+escrito /proj/investigacion/resultados/topk_qwen0.5b_podado.json

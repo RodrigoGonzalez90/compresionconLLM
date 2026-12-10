@@ -1,0 +1,305 @@
+{
+ "emisor": "nativo",
+ "receptor": "nativo1h",
+ "mensajes": 59,
+ "fallos": 0,
+ "crc_detecta": 0,
+ "crc_no_detecta": 0,
+ "detalle": [
+  {
+   "i": 0,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 1,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 2,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 3,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 4,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 5,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 6,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 7,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 8,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 9,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 10,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 11,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 12,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 13,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 14,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 15,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 16,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 17,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 18,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 19,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 20,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 21,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 22,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 23,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 24,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 25,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 26,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 27,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 28,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 29,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 30,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 31,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 32,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 33,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 34,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 35,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 36,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 37,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 38,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 39,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 40,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 41,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 42,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 43,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 44,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 45,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 46,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 47,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 48,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 49,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 50,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 51,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 52,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 53,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 54,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 55,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 56,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 57,
+   "ok": true,
+   "crc_ok": true
+  },
+  {
+   "i": 58,
+   "ok": true,
+   "crc_ok": true
+  }
+ ]
+}

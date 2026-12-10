@@ -1,0 +1,38 @@
+{
+ "nombre": "qwen0.5b_podado",
+ "modelo": "qwen2.5:0.5b",
+ "podado": true,
+ "vocab": 29668,
+ "ms_forward": 16.431379380010185,
+ "ms_codificar": [
+  18.096075356217927,
+  17.470036497815826,
+  18.534865655775185
+ ],
+ "ms_decodificar": [
+  18.218887069729146,
+  17.905003539214142,
+  18.823380928098313
+ ],
+ "tokens_ab": 918,
+ "grupos": {
+  "wiki": {
+   "bytes_orig": 44290,
+   "bytes_arit": 8113,
+   "tokens": 12358,
+   "ratio_pct": 18.31790471889817
+  },
+  "postcut": {
+   "bytes_orig": 4407,
+   "bytes_arit": 977,
+   "tokens": 1313,
+   "ratio_pct": 22.169276151577037
+  },
+  "chat": {
+   "bytes_orig": 4500,
+   "bytes_arit": 1111,
+   "tokens": 1276,
+   "ratio_pct": 24.68888888888889
+  }
+ }
+}

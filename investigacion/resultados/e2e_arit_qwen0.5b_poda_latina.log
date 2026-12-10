@@ -1,0 +1,10 @@
+vocab 99572 podado
+
+258 mensajes, fallos=0, 1530s  (enc 4 hilos / dec 1 hilo, instancias distintas)
+grupo       n    orig    rank    arit  rank%  arit%  ahorro
+wiki      192   44290   13947    8506   31.5   19.2   39.0%
+postcut    26    4407    1647    1016   37.4   23.1   38.3%
+chat       35    4500    1905    1175   42.3   26.1   38.3%
+borde       5     790     105      52   13.3    6.6   50.5%
+
+[exited with code 0]

@@ -1,0 +1,98 @@
+[
+ {
+  "modelo": "qwen0.5b-q4km",
+  "vocab": 151936,
+  "threads": 4,
+  "ms_por_token": 26.102531408390735,
+  "grupos": {
+   "wiki": {
+    "mensajes": 192,
+    "tokens": 12306,
+    "bytes_orig": 44290,
+    "ratio_rank": 0.32348159855497854,
+    "ratio_arit_top64": 0.21257620230300295,
+    "ratio_ideal": 0.1792503951230526,
+    "bytes_por_tok_rank": 1.1642288314643263,
+    "bytes_por_tok_arit": 0.7650739476678043
+   },
+   "TODO": {
+    "mensajes": 253,
+    "tokens": 14883,
+    "bytes_orig": 53197,
+    "ratio_rank": 0.33813936876139633,
+    "ratio_arit_top64": 0.22394119969171195,
+    "ratio_ideal": 0.18822489990037033,
+    "bytes_por_tok_rank": 1.208627292884499,
+    "bytes_por_tok_arit": 0.8004434589800443
+   },
+   "postcut": {
+    "mensajes": 26,
+    "tokens": 1303,
+    "bytes_orig": 4407,
+    "ratio_rank": 0.3857499432720672,
+    "ratio_arit_top64": 0.2604946675743136,
+    "ratio_ideal": 0.2182890855457227,
+    "bytes_por_tok_rank": 1.3046815042210285,
+    "bytes_por_tok_arit": 0.8810437452033768
+   },
+   "chat": {
+    "mensajes": 35,
+    "tokens": 1274,
+    "bytes_orig": 4500,
+    "ratio_rank": 0.43577777777777776,
+    "ratio_arit_top64": 0.3,
+    "ratio_ideal": 0.24711111111111111,
+    "bytes_por_tok_rank": 1.5392464678178963,
+    "bytes_por_tok_arit": 1.0596546310832025
+   }
+  }
+ },
+ {
+  "modelo": "llama3.2-1b-q4km",
+  "vocab": 128256,
+  "threads": 4,
+  "ms_por_token": 42.3939316756008,
+  "grupos": {
+   "wiki": {
+    "mensajes": 192,
+    "tokens": 12047,
+    "bytes_orig": 44290,
+    "ratio_rank": 0.2830661548882366,
+    "ratio_arit_top64": 0.18929780988936554,
+    "ratio_ideal": 0.16509370060961842,
+    "bytes_por_tok_rank": 1.040674026728646,
+    "bytes_por_tok_arit": 0.6959408981489168
+   },
+   "TODO": {
+    "mensajes": 253,
+    "tokens": 14575,
+    "bytes_orig": 53197,
+    "ratio_rank": 0.29761076752448445,
+    "ratio_arit_top64": 0.20004887493655657,
+    "ratio_ideal": 0.1742015527191383,
+    "bytes_por_tok_rank": 1.0862435677530018,
+    "bytes_por_tok_arit": 0.7301543739279588
+   },
+   "postcut": {
+    "mensajes": 26,
+    "tokens": 1259,
+    "bytes_orig": 4407,
+    "ratio_rank": 0.33151803948264125,
+    "ratio_arit_top64": 0.23008849557522124,
+    "ratio_ideal": 0.19900158838211934,
+    "bytes_por_tok_rank": 1.1604447974583003,
+    "bytes_por_tok_arit": 0.8054011119936457
+   },
+   "chat": {
+    "mensajes": 35,
+    "tokens": 1269,
+    "bytes_orig": 4500,
+    "ratio_rank": 0.40755555555555556,
+    "ratio_arit_top64": 0.27644444444444444,
+    "ratio_ideal": 0.23955555555555555,
+    "bytes_por_tok_rank": 1.4452324665090623,
+    "bytes_por_tok_arit": 0.9802994483845547
+   }
+  }
+ }
+]

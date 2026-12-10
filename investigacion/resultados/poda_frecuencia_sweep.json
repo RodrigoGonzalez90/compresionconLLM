@@ -1,0 +1,68 @@
+{
+ "ms_ref": 28.207250740015297,
+ "filas": [
+  {
+   "n": 24000,
+   "huella": "4134e7ee4115",
+   "cobertura_muestra": 99.83,
+   "ms_tok": 24.0,
+   "mb": 272,
+   "grupos": {
+    "wiki": {
+     "ratio": 18.5,
+     "tokens": 12393
+    },
+    "postcut": {
+     "ratio": 22.4,
+     "tokens": 1318
+    },
+    "chat": {
+     "ratio": 24.8,
+     "tokens": 1278
+    }
+   }
+  },
+  {
+   "n": 29668,
+   "huella": "d4b824be2008",
+   "cobertura_muestra": 100.0,
+   "ms_tok": 21.4,
+   "mb": 281,
+   "grupos": {
+    "wiki": {
+     "ratio": 18.3,
+     "tokens": 12358
+    },
+    "postcut": {
+     "ratio": 22.2,
+     "tokens": 1313
+    },
+    "chat": {
+     "ratio": 24.7,
+     "tokens": 1276
+    }
+   }
+  },
+  {
+   "n": 29668,
+   "huella": "d4b824be2008",
+   "cobertura_muestra": 100.0,
+   "ms_tok": 21.5,
+   "mb": 281,
+   "grupos": {
+    "wiki": {
+     "ratio": 18.3,
+     "tokens": 12358
+    },
+    "postcut": {
+     "ratio": 22.2,
+     "tokens": 1313
+    },
+    "chat": {
+     "ratio": 24.7,
+     "tokens": 1276
+    }
+   }
+  }
+ ]
+}

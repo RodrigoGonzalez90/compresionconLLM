@@ -1,0 +1,18 @@
+[qwen0.5b_podado] 91 textos {'wiki': 30, 'postcut': 26, 'chat': 35} · K = [64, 128, 256, 512, 1024]
+llama_context: n_ctx_seq (512) > n_ctx_train (0) -- possible training context overflow
+llama_context: n_ctx_seq (512) > n_ctx_train (0) -- possible training context overflow
+[K=  64] bytes 2524 (25.02 % del original) · exactos 91/91 · raw 0 · 14.0 + 26.7 ms/tok
+[K= 128] bytes 2431 (24.10 % del original) · exactos 91/91 · raw 0 · 13.9 + 26.5 ms/tok
+[K= 256] bytes 2342 (23.22 % del original) · exactos 91/91 · raw 0 · 14.1 + 27.1 ms/tok
+[K= 512] bytes 2302 (22.82 % del original) · exactos 91/91 · raw 0 · 14.4 + 27.2 ms/tok
+[K=1024] bytes 2272 (22.52 % del original) · exactos 91/91 · raw 0 · 14.8 + 27.2 ms/tok
+
+Sensibilidad: % de posiciones donde cambia la tabla si cada logit se perturba un [1e-07, 1e-06, 1e-05, 0.0001] relativo (1048 posiciones)
+     K     1e-07     1e-06     1e-05    0.0001
+    64       3.1      26.4      83.1      98.3
+   128       3.3      27.5      86.3      99.8
+   256       3.7      32.8      91.9     100.0
+   512       6.9      46.3      99.5     100.0
+  1024      13.3      73.3     100.0     100.0
+
+escrito /proj/investigacion/resultados/topk_real_qwen0.5b_podado.json

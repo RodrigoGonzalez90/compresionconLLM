@@ -1,0 +1,24 @@
+llama_context: n_ctx_seq (512) > n_ctx_train (0) -- possible training context overflow
+TOP_K=64 TOP_K_ARIT por defecto=256 · atributo del backend=256
+K=  64  fpa=84ab7fcd94cfa89b  fp=e491161b76638fe6  bytes de calibración=64842  top_k_arit=64
+K= 256  fpa=3f9c36f11be9b4a5  fp=e491161b76638fe6  bytes de calibración=64842  top_k_arit=256
+K= 256  fpa=3f9c36f11be9b4a5  fp=e491161b76638fe6  bytes de calibración=64842  top_k_arit=256
+K=1024  fpa=757756d4c41cd1d1  fp=e491161b76638fe6  bytes de calibración=64842  top_k_arit=1024
+OK: fpa depende de K y es determinista; fp y tamaño de la calibración de rank no cambian
+[k256_verif] 91 textos {'wiki': 30, 'postcut': 26, 'chat': 35} · K = [64, 256]
+llama_context: n_ctx_seq (512) > n_ctx_train (0) -- possible training context overflow
+llama_context: n_ctx_seq (512) > n_ctx_train (0) -- possible training context overflow
+[K=  64] bytes 2524 (25.02 % del original) · exactos 91/91 · raw 0 · 14.5 + 27.4 ms/tok
+[K= 256] bytes 2342 (23.22 % del original) · exactos 91/91 · raw 0 · 15.2 + 28.2 ms/tok
+
+Sensibilidad: % de posiciones donde cambia la tabla si cada logit se perturba un [1e-07, 1e-06, 1e-05, 0.0001] relativo (42 posiciones)
+     K     1e-07     1e-06     1e-05    0.0001
+    64       4.8      26.2      81.0      95.2
+   256       2.4      19.0      92.9     100.0
+
+escrito /proj/investigacion/resultados/topk_real_k256_verif.json
+llama_context: n_ctx_seq (512) > n_ctx_train (0) -- possible training context overflow
+[qwen0.5b_podado_k256] vocab 29668
+[qwen0.5b_podado_k256] forward 14.4 ms/tok
+[qwen0.5b_podado_k256] enc 16.0  dec 15.7 ms/tok
+[qwen0.5b_podado_k256] wiki 17.2%  postcut 20.5%  chat 22.6%

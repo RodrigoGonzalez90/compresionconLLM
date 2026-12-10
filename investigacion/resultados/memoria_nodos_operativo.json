@@ -1,0 +1,536 @@
+{
+ "flujo": "operativo",
+ "n": 40,
+ "sin_memoria": [
+  {
+   "exacto": true,
+   "bytes": 36,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b734tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 33,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b729tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 46,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b738tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 46,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b763tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 34,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b733tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 45,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b756tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 44,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b757tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 34,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b732tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 45,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b760tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 46,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b758tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 46,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b761tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 45,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b751tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 39,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b741tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 45,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b762tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 40,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b745tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 34,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b733tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 43,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b748tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 47,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b759tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 44,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b738tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 44,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b759tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 45,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b749tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 47,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b752tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 47,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b738tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 30,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b734tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 45,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b763tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 35,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b733tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 42,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b745tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 35,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b740tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 34,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b736tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 45,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b759tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 43,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b760tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 42,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b747tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 31,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b731tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 29,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b730tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 35,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b734tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 45,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b739tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 34,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b733tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 33,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b741tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 32,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b731tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 46,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b753tok\u00b7lossless\u00b7arit]"
+  }
+ ],
+ "con_memoria": [
+  {
+   "exacto": true,
+   "bytes": 36,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b734tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 33,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b729tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 46,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b738tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 46,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b763tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 34,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b733tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 31,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b756tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 29,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b757tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 21,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b732tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 30,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b760tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 32,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b758tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 21,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b761tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 38,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b751tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 35,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b741tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 25,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b762tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 39,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b745tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 22,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b733tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 29,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b748tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 22,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b759tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 24,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b738tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 23,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b759tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 24,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b749tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 27,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b752tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 27,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b738tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 20,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b734tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 21,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b763tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 20,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b733tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 23,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b745tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 31,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b740tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 21,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b736tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 20,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b759tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 43,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b760tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 42,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b747tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 31,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b731tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 29,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b730tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 35,
+   "memoria": false,
+   "esqueleto": "[lossless\u00b734tok\u00b7lossless\u00b7arit]"
+  },
+  {
+   "exacto": true,
+   "bytes": 38,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b739tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 32,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b733tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 32,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b741tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 24,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b731tok\u00b7lossless\u00b7arit\u00b7mem]"
+  },
+  {
+   "exacto": true,
+   "bytes": 33,
+   "memoria": true,
+   "esqueleto": "[lossless\u00b753tok\u00b7lossless\u00b7arit\u00b7mem]"
+  }
+ ],
+ "eventos": [
+  [
+   20,
+   "reinicio del receptor"
+  ],
+  [
+   30,
+   "el receptor pierde su memoria"
+  ]
+ ],
+ "estado_final": {
+  "emisor": {
+   "activa": true,
+   "cada": 5,
+   "pares": [
+    {
+     "par": "8413343d67754c0a",
+     "tx": {
+      "epoca": 8,
+      "mensajes_enviados": 40,
+      "pendientes": 0,
+      "entradas": 564,
+      "huella": "df7bcac252d76a87"
+     },
+     "rx": null
+    }
+   ]
+  },
+  "receptor": {
+   "activa": true,
+   "cada": 5,
+   "pares": [
+    {
+     "par": "3b7c249f8b7b4f88",
+     "tx": null,
+     "rx": {
+      "epocas": [
+       7,
+       8
+      ],
+      "pendientes": 0,
+      "entradas": 564,
+      "huella": "df7bcac252d76a87"
+     }
+    }
+   ]
+  }
+ }
+}
