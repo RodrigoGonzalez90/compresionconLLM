@@ -5,11 +5,11 @@ Estado: ☐ pendiente · ☑ hecho. Marcá a mano.
 ## 1. Congelar el sistema como versión citable
 El commit citado en el plan (5830ca7) es anterior al codificador aritmético, la poda de vocabulario y la memoria adaptativa. Quien lo clone **no reproduce** los resultados.
 
-- ☐ Revisar `git status` y decidir qué entra (`src/arith.py`, `src/vocab_prune.py`, `src/memoria.py`, `api/memoria_pares.py`, `api/routes/memoria.py`, `vocab/`, `tests/`, `investigacion/`).
-- ☐ Correr los tests: `pytest tests -q`.
-- ☐ Commit (o varios, por tema): codificador aritmético, poda, memoria, investigación.
-- ☐ Etiquetar: `git tag -a v0.9-pre-protocolo -m "Sistema antes del protocolo de la tesina"`.
-- ☐ Subir el tag al repositorio remoto.
+- ☑ Revisar `git status` y decidir qué entra (`src/arith.py`, `src/vocab_prune.py`, `src/memoria.py`, `api/memoria_pares.py`, `api/routes/memoria.py`, `vocab/`, `tests/`, `investigacion/`). (2026-12-10; `data/` queda fuera del repo)
+- ☑ Correr los tests: `pytest tests -q`. (2026-12-10: 57 pasan)
+- ☑ Commit (o varios, por tema): codificador aritmético, poda, memoria, investigación. (efdcfd6, 0b4543c, d34b264)
+- ☑ Etiquetar: `git tag -a v0.9-pre-protocolo -m "Sistema antes del protocolo de la tesina"`. (apunta a d34b264)
+- ☑ Subir el tag al repositorio remoto. (2026-12-10)
 - ☐ Actualizar la referencia de Meshstatic en el plan: citar el tag, no el commit 5830ca7.
 - ☐ Anotar el digest de la imagen Docker (`docker images --digests`) en `registro_entorno.md`.
 - ☐ Calcular y anotar el SHA-256 de cada GGUF usado (ver `registro_entorno.md`).
