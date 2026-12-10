@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan de trabajo de la tesina</title>
+<meta name="claude:search" content="Plan de trabajo de una tesina de dos personas en forma de diagrama de Gantt: tareas por fase CRISP-DM sobre un eje de semanas, hitos con fecha, objetivos fijos con criterios de aceptación y el flujo de ramas de GitHub. Se puede filtrar por responsable y ocultar las tareas opcionales. Fondo azul profundo con barras celestes e hitos rosados; parecido a un cronograma de proyecto o a un planificador de pared.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a project plan two students follow every week
+   IDEA a wall planner: every task as a strip on one shared week axis, milestones pinned on it
+   PICTURE the Gantt itself, full width at the top, recess hatched, milestones as pink diamonds
+   COLOUR deep sea ground, sky bars for core work, dashed sky for extras, signal pink for milestones
+   TYPE Hanken Grotesk 300 large titles + Hanken Grotesk text
+   LAYOUT title band with key figures on the right, Gantt across the full width, then objectives, milestones, git flow, Friday agenda */
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0f2f55;--line:#24476f;--grid:#173a62;--ink:#eef6ff;--mut:#a9c1da;--sky:#8fd3ff;--pink:#ff5c8a;--soft:rgba(143,211,255,.38)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-weight:300;font-size:clamp(26px,3.2vw,34px);line-height:1.1;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
+p{margin:0 0 12px;max-width:70ch}
+.mut{color:var(--mut)}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px}
+.figs div{border-top:2px solid var(--sky);padding-top:6px}
+.figs b{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:300;line-height:1}
+.figs span{font-size:14px;color:var(--mut)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 12px}
+.chip{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sky);color:#06213d;border-color:var(--sky);font-weight:600}
+.chip:focus-visible,input:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut);margin-left:auto}
+.legend i{display:inline-block;width:22px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.scroll{overflow-x:auto}
+.g{min-width:900px;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:290px minmax(0,1fr);border-top:1px solid var(--line);transition:opacity .2s}
+.row.dim{opacity:.22}
+.row.hide{display:none}
+.lab{padding:6px 10px 6px 0;font-size:14px;line-height:1.3;display:flex;gap:8px;align-items:center}
+.lab code{font-size:12.5px;color:var(--mut)}
+.lab .t{display:block}
+.who{flex:none;width:26px;height:22px;border-radius:11px;background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:700;display:grid;place-items:center;color:var(--sky)}
+.grp .lab{font-weight:700;font-size:13.5px;color:var(--sky);padding-top:12px}
+.trk{position:relative;min-height:38px;background-image:repeating-linear-gradient(to right,transparent 0 calc(var(--wk) - 1px),var(--grid) calc(var(--wk) - 1px) var(--wk))}
+.rec{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 4px,transparent 4px 9px)}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--pink)}
+.bar{position:absolute;top:10px;height:18px;border-radius:3px;background:var(--sky)}
+.bar.cont{background:var(--soft)}
+.bar.opt{background:transparent;border:1.5px dashed var(--sky)}
+.ms{position:absolute;top:10px;width:16px;height:16px;margin-left:-8px;background:var(--pink);transform:rotate(45deg)}
+.msl{position:absolute;top:-1px;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--pink);white-space:nowrap}
+.mon{position:absolute;top:8px;font-size:13px;color:var(--mut);white-space:nowrap;padding-left:5px;border-left:1px solid var(--line);height:22px}
+.head .trk{background-image:none}
+.mrow .trk{min-height:46px}
+.mrow .ms{top:24px}
+.mrow .msl{top:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13.5px;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.hyp{border-left:3px solid var(--pink);padding:4px 0 4px 16px;margin:6px 0 18px;max-width:80ch}
+ul{margin:0;padding-left:20px}
+li{margin:4px 0}
+pre{background:#071a30;border:1px solid var(--line);border-radius:6px;padding:12px 14px;font-size:13.5px;line-height:1.5;margin:8px 0 0}
+code{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.fig{position:relative;min-height:230px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.check{list-style:none;padding:0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--pink);flex:none}
+.check label{cursor:pointer}
+.copy{font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--sky);cursor:pointer;float:right}
+footer{font-size:14px;color:var(--mut)}
+@media(max-width:900px){.top,.two{grid-template-columns:minmax(0,1fr)}.legend{margin-left:0}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left;flex:none;max-width:45%}}
+@media(prefers-reduced-motion:reduce){.row{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <h1>Plan de trabajo de la tesina: cuatro objetivos fijos, siete hitos, del 11/12 a fines de mayo</h1>
+   <p class="mut" style="margin-top:12px">Compresión sin pérdida de mensajes en español con modelos de lenguaje pequeños. Alcance: el núcleo del plan validado (presentado el 20/10/2026); lo agregado en el plan ampliado entra como extras opcionales. Receso del 24/12 al 4/1.</p>
+  </div>
+  <div class="figs">
+   <div><b>4</b><span>objetivos fijos</span></div>
+   <div><b>7</b><span>hitos con fecha</span></div>
+   <div><b>22</b><span>semanas de trabajo</span></div>
+   <div><b>14/5</b><span>entrega del informe</span></div>
+  </div>
+ </div>
+</header>
+
+<section class="band" style="padding-top:0" id="gantt">
+ <div class="wrap">
+  <div class="tools" role="toolbar" aria-label="Filtros del cronograma">
+   <button class="chip" data-f="todos" aria-pressed="true">Todos</button>
+   <button class="chip" data-f="R" aria-pressed="false">Rodrigo</button>
+   <button class="chip" data-f="C" aria-pressed="false">Cesar</button>
+   <button class="chip" id="optBtn" aria-pressed="true">Mostrar extras</button>
+   <div class="legend">
+    <span><i style="background:var(--sky)"></i>núcleo</span>
+    <span><i style="background:var(--soft)"></i>continua</span>
+    <span><i style="border:1.5px dashed var(--sky)"></i>extra opcional</span>
+    <span><i style="background:var(--pink);width:10px;transform:rotate(45deg)"></i>hito</span>
+    <span><i style="background:repeating-linear-gradient(135deg,rgba(255,255,255,.25) 0 3px,transparent 3px 7px)"></i>receso</span>
+   </div>
+  </div>
+  <div class="scroll"><div class="g" id="g"></div></div>
+  <p class="mut" style="font-size:14px;margin-top:10px">R: Rodrigo · C: Cesar · A: ambos. La segunda columna es la rama de GitHub de cada tarea. Feriados a tener en cuenta: carnaval 8 y 9/2, 24/3, 25 y 26/3, 2/4, 1/5 y 25/5.</p>
+ </div>
+</section>
+
+<section class="band" style="background:#0c2b4c" id="objetivos">
+ <div class="wrap">
+  <h2>Objetivos fijos: se cierran con un criterio verificable, no con una fecha</h2>
+  <p>La hipótesis de trabajo es la que quedó acordada el 22/10 en el plan:</p>
+  <p class="hyp">Se espera que al menos uno de los dos modelos de lenguaje pequeños consiga un mayor ahorro de bytes que los compresores tradicionales en ciertos tipos de mensajes en español, aunque requiera más tiempo para comprimirlos y descomprimirlos.</p>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Objetivo</th><th>Qué se entrega</th><th>Criterio de aceptación</th><th>Hito</th><th>Lidera</th></tr></thead>
+   <tbody id="oe"></tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="hitos">
+ <div class="wrap two">
+  <div>
+   <h2>Hitos: cada uno termina con un merge a master y, si corresponde, un tag</h2>
+   <div class="scroll">
+   <table class="stack">
+    <thead><tr><th>Hito</th><th>Fecha</th><th>Qué tiene que estar listo</th></tr></thead>
+    <tbody id="hi"></tbody>
+   </table>
+   </div>
+  </div>
+  <div>
+   <h2>Extras: se activan solo si el hito anterior se cumplió a tiempo</h2>
+   <p>Vienen del plan ampliado. Suman rigor pero no son parte de lo comprometido con el docente. Cada uno se abre en su rama <code>ext/…</code> y, si no llega, se menciona como trabajo futuro.</p>
+   <ul id="ex"></ul>
+   <p class="mut" style="margin-top:14px;font-size:14px">Regla para los atrasos: si un hito se corre más de una semana, se recorta primero un extra, nunca el núcleo, y se anota en <code>registro_decisiones.md</code>.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="background:#0c2b4c" id="github">
+ <div class="wrap">
+  <h2>Trabajo con GitHub: master estable, develop para integrar, una rama por tarea</h2>
+  <div class="scroll"><div class="fig" style="min-width:600px"><svg id="flow" role="img" aria-label="Diagrama de ramas: tareas que salen de develop y vuelven por pull request; develop pasa a master en cada hito con un tag"></svg></div></div>
+  <div class="two" style="margin-top:18px">
+   <div class="panel">
+    <h3 style="margin:0 0 8px;font-weight:600">Reglas</h3>
+    <ul>
+     <li><b>master</b>: solo recibe merges desde develop en cada hito. Cada versión citable lleva tag: <code>v0.9-pre-protocolo</code> (ya existe), <code>v1.0-freeze</code>, <code>v1.0-tesina</code>.</li>
+     <li><b>develop</b>: integración. Nadie trabaja directo acá: todo entra por pull request.</li>
+     <li><b>Ramas de tarea</b>: <code>área/tema</code>, salen de develop y viven una o dos semanas. Áreas: <code>corpus</code>, <code>biblio</code>, <code>modelos</code>, <code>baselines</code>, <code>sistema</code>, <code>eval</code>, <code>redaccion</code>, <code>docs</code>, <code>infra</code>, <code>ext</code>.</li>
+     <li><b>Pull request</b> hacia develop con revisión del otro integrante: cada resultado lo revisa quien no lo ejecutó.</li>
+     <li><b>Nunca al repo</b>: mensajes sin anonimizar, la partición de prueba, modelos GGUF, corpus descargados (ya están en <code>.gitignore</code>).</li>
+     <li><b>Commits</b> con prefijo: <code>feat:</code> código, <code>data:</code> corpus y particiones, <code>exp:</code> corridas y resultados, <code>docs:</code> texto, <code>fix:</code> correcciones.</li>
+    </ul>
+   </div>
+   <div class="panel">
+    <button class="copy" data-c="cmd">Copiar</button>
+    <h3 style="margin:0 0 8px;font-weight:600">Día a día</h3>
+<pre id="cmd"><code>git switch develop
+git pull
+git switch -c corpus/fuentes-publicas   # o la rama de tu tarea
+# ... trabajar y commitear ...
+git push -u origin corpus/fuentes-publicas
+# abrir el pull request hacia develop en GitHub
+# después del merge:
+git switch develop
+git pull
+git branch -d corpus/fuentes-publicas</code></pre>
+    <h3 style="margin:16px 0 8px;font-weight:600">Configurar en la web de GitHub (una vez)</h3>
+    <ol style="margin:0;padding-left:20px">
+     <li>Settings → Collaborators: invitar a Cesar.</li>
+     <li>Settings → General: rama por defecto <code>develop</code>.</li>
+     <li>Settings → Branches: proteger <code>master</code> y <code>develop</code> (exigir pull request y 1 aprobación).</li>
+     <li>Issues → Milestones: crear H1 a H7 con las fechas de esta página y asignar cada tarea.</li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="viernes">
+ <div class="wrap two">
+  <div>
+   <h2>Viernes 11/12: arranque en una reunión</h2>
+   <p>Lo que hay que cerrar el primer día para que la semana 1 arranque sola. Las marcas quedan guardadas solo en este navegador.</p>
+   <ul class="check" id="ag"></ul>
+  </div>
+  <div>
+   <h2>Ramas ya creadas en GitHub</h2>
+   <p>Salen de <code>develop</code>, que ya incluye este plan. Cada uno toma las suyas.</p>
+   <div class="scroll">
+   <table class="stack">
+    <thead><tr><th>Rama</th><th>Tarea</th><th>Quién</th></tr></thead>
+    <tbody id="rb"></tbody>
+   </table>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer class="band" style="padding-top:0">
+ <div class="wrap">Fuentes: <code>Plan Tesina Gonzalez-Guaimas.docx</code> (plan validado) y su versión ampliada, <code>avances_tesina/</code> del repositorio. Alcance y receso acordados el 10/12/2026. La fecha de la defensa la fija la facultad: la barra final es una ventana estimada.</div>
+</footer>
+
+<script>
+{
+const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const T0=D('2026-12-07'),T1=D('2027-05-31'),SPAN=(T1-T0)/864e5;
+const pct=s=>((D(s)-T0)/864e5)/SPAN*100;
+const len=(s,e)=>((D(e)-D(s))/864e5+1)/SPAN*100;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const W={R:'Rodrigo',C:'Cesar',A:'Ambos'};
+
+const G=[
+ ['Arranque',[
+  ['Kickoff, reparto y flujo de GitHub','A','2026-12-11','2026-12-11','core','develop'],
+  ['Enviar plan y consulta de ética al docente; confirmar fecha de aprobación','A','2026-12-11','2026-12-18','core','docs/consulta-docente'],
+  ['Registro de entorno: digest de Docker y SHA-256 de modelos','R','2026-12-14','2026-12-18','core','infra/registro-entorno']]],
+ ['Comprensión del problema',[
+  ['Verificar las 20 referencias sin cotejar del plan ampliado','C','2026-12-14','2026-12-23','core','biblio/verificar-referencias'],
+  ['Revisión bibliográfica sistemática y matriz de síntesis','C','2026-12-14','2027-02-05','core','biblio/revision-sistematica'],
+  ['Hipótesis, métricas y protocolo fijados con el docente','A','2027-01-05','2027-01-29','core','docs/protocolo']]],
+ ['Comprensión de los datos',[
+  ['Convocatoria de mensajes reales y consentimientos','C','2026-12-14','2027-02-05','core','corpus/consecucion-mensajes'],
+  ['Fuentes públicas y licencias (redes, noticias posteriores al corte)','C','2027-01-05','2027-01-22','core','corpus/fuentes-publicas'],
+  ['Caracterización: longitud, tipo, caracteres, contaminación','C','2027-01-25','2027-02-12','core','corpus/caracterizacion']]],
+ ['Preparación de los datos',[
+  ['Anonimización con revisión cruzada','C','2027-01-11','2027-02-19','core','corpus/anonimizacion'],
+  ['Estratos, partición desarrollo/prueba y sello SHA-256','C','2027-02-15','2027-03-05','core','corpus/particiones']]],
+ ['Modelado',[
+  ['Líneas base gzip, LZMA, Zstandard y Zstandard con diccionario','R','2027-01-18','2027-02-19','core','baselines/clasicas'],
+  ['Selección de 2 modelos con perfiles lingüísticos distintos','R','2027-02-15','2027-03-12','core','modelos/seleccion'],
+  ['Meshstatic con el segundo modelo y medición en desarrollo','R','2027-03-08','2027-03-26','core','sistema/segundo-modelo'],
+  ['Congelamiento de la configuración (tag v1.0-freeze)','A','2027-03-29','2027-04-01','core','develop → master']]],
+ ['Evaluación',[
+  ['Corrida sobre la partición de prueba','R','2027-04-05','2027-04-09','core','eval/corrida-prueba'],
+  ['Tiempos de compresión y descompresión (A/B alternado)','R','2027-04-12','2027-04-23','core','eval/tiempos'],
+  ['Análisis estadístico: Wilcoxon, IC, Holm','C','2027-04-12','2027-04-23','core','eval/analisis'],
+  ['Integración de resultados y discusión','A','2027-04-26','2027-04-30','core','eval/discusion']]],
+ ['Despliegue y documentación',[
+  ['Empaquetado reproducible y depósito con DOI (tag v1.0-tesina)','R','2027-04-26','2027-05-07','core','release/v1.0'],
+  ['Informe final con revisión cruzada','A','2027-05-03','2027-05-14','core','redaccion/informe-final'],
+  ['Ensayos y defensa (ventana estimada)','A','2027-05-17','2027-05-28','core','—']]],
+ ['Redacción continua',[
+  ['Marco teórico','C','2027-01-05','2027-02-19','cont','redaccion/marco-teorico'],
+  ['Comunicaciones de bajo ancho de banda y LoRa','R','2027-01-18','2027-02-12','cont','redaccion/comunicaciones'],
+  ['Metodología','R','2027-02-15','2027-03-12','cont','redaccion/metodologia'],
+  ['Desarrollo: corpus, modelos y sistema','A','2027-03-15','2027-04-09','cont','redaccion/desarrollo'],
+  ['Resultados, discusión, introducción y conclusiones','A','2027-04-19','2027-05-12','cont','redaccion/resultados']]],
+ ['Extras opcionales',[
+  ['Más líneas base: Brotli, PPMd, Smaz','R','2027-02-22','2027-03-12','opt','ext/lineas-base-extra'],
+  ['Determinismo entre builds y en ARM','R','2027-03-08','2027-03-26','opt','ext/determinismo'],
+  ['Memoria adaptativa por emisor (flujos reales)','R','2027-03-08','2027-04-09','opt','ext/memoria'],
+  ['Modelo de tiempo de aire LoRa y amortización','R','2027-04-12','2027-04-30','opt','ext/lora'],
+  ['Prueba física con equipos LoRa','R','2027-04-19','2027-05-07','opt','ext/prueba-fisica']]]
+];
+const M=[
+ ['H0','2026-12-11','Arranque: ramas creadas, plan y consulta enviados al docente'],
+ ['H1','2027-02-05','Protocolo fijado con el docente; matriz de síntesis cerrada; referencias verificadas'],
+ ['H2','2027-03-05','Corpus v1 con hoja de datos y partición de prueba sellada (OE1)'],
+ ['H3','2027-03-12','Dos modelos elegidos con criterios documentados; líneas base 100 % exactas (OE2)'],
+ ['H4','2027-04-01','Configuración congelada, tag v1.0-freeze, comparador por estrato fijado (OE3)'],
+ ['H5','2027-04-30','Evaluación sobre la prueba completa, con desvíos documentados (OE4)'],
+ ['H6','2027-05-14','Informe final entregado; tag v1.0-tesina y depósito con DOI']
+];
+const OE=[
+ ['OE1 Corpus','Corpus de mensajes en español en 4 estratos (conversacional, operativo, estructurado, formal), anonimizado, con hoja de datos','≥ 150 mensajes por estrato en la partición de prueba y ≥ 100 en desarrollo; partición sellada con SHA-256; origen rotulado (real, redactado, público)','H2 · 5/3','Cesar'],
+ ['OE2 Dos modelos','Informe de selección de dos modelos de menos de 2 mil millones de parámetros con perfiles lingüísticos distintos (por ejemplo uno multilingüe y uno orientado a lenguas ibéricas)','Orientación lingüística justificada con documentación; fertilidad del tokenizador y bits por carácter medidos en desarrollo; elección congelada antes de la prueba','H3 · 12/3','Rodrigo'],
+ ['OE3 Algoritmos','Meshstatic adaptado a los dos modelos (codificador aritmético y vocabulario podado), con pruebas automáticas','Reconstrucción exacta del 100 % de los mensajes en todas las configuraciones; versión etiquetada v1.0-freeze','H4 · 1/4','Rodrigo'],
+ ['OE4 Evaluación','Comparación frente a gzip, LZMA y Zstandard (y Zstandard con diccionario) por estrato y longitud, con tiempos','Ahorro por mensaje pareado, Wilcoxon con IC 95 % y corrección de Holm, ejecutado según el protocolo; resultados negativos reportados','H5 · 30/4','Cesar']
+];
+const AG=[
+ 'Aceptar la invitación al repositorio y clonarlo; cambiar a develop',
+ 'Leer este plan y acordar el alcance: núcleo fijo, extras opcionales',
+ 'Fijar día y hora de la reunión semanal (30 minutos)',
+ 'Confirmar el reparto de tareas (avances_tesina/00_antes_de_empezar/reparto_de_tareas.md)',
+ 'Enviar al docente el plan y la consulta de ética; pedir la fecha de aprobación',
+ 'Proteger master y develop y crear los milestones H1 a H7 en GitHub',
+ 'Decidir dónde se guardan los datos sensibles (disco cifrado, fuera del repo)',
+ 'Cada uno abre su primera rama y hace un pull request de prueba'
+];
+
+const row=(lab,trk,cls='',o='')=>`<div class="row ${cls}" data-o="${o}"><div class="lab">${lab}</div><div class="trk">${trk}</div></div>`;
+const rec=`<div class="rec" style="left:${pct('2026-12-24')}%;width:${len('2026-12-24','2027-01-04')}%"></div>`;
+const t=new Date(),today=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+const tp=(today-T0)/864e5/SPAN*100;
+const now=tp>=0&&tp<=100?`<div class="now" style="left:${tp}%"></div>`:'';
+const meses=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+let mh='';
+for(let y=2026,m=11;!(y===2027&&m===5);m++){if(m===12){m=0;y++}if(y===2027&&m===5)break;const s=`${y}-${String(m+1).padStart(2,'0')}-01`;const p=Math.max(0,pct(s));mh+=`<div class="mon" style="left:${p}%">${meses[m]} ${String(y).slice(2)}</div>`}
+let h=row('<span class="mut">Tarea</span><code style="margin-left:auto">rama</code>',mh,'head');
+h+=row('<b style="color:var(--pink)">Hitos</b>',rec+now+M.map(([c,d])=>`<div class="msl" style="left:${pct(d)}%">${c}</div><div class="ms" style="left:${pct(d)}%" title="${esc(c+' · '+d)}"></div>`).join(''),'mrow','A');
+for(const[gn,ts]of G){
+ h+=row(esc(gn),rec+now,'grp'+(gn==='Extras opcionales'?' opt':''),'A');
+ for(const[n,o,s,e,k,b]of ts){
+  const lab=`<span class="who" title="${W[o]}">${o}</span><span><span class="t">${esc(n)}</span><code>${esc(b)}</code></span>`;
+  const bar=`<div class="bar ${k}" style="left:${pct(s)}%;width:${Math.max(.45,len(s,e))}%" title="${esc(n+' · '+W[o]+' · '+s+' a '+e)}"></div>`;
+  h+=row(lab,rec+now+bar,k==='opt'?'opt':'',o);
+ }
+}
+const g=document.getElementById('g');
+g.style.setProperty('--wk',(7/SPAN*100)+'%');
+g.innerHTML=h;
+
+let who='todos',showOpt=true;
+const apply=()=>{for(const r of g.querySelectorAll('.row')){const o=r.dataset.o;r.classList.toggle('dim',who!=='todos'&&o!==''&&o!=='A'&&o!==who);r.classList.toggle('hide',!showOpt&&r.classList.contains('opt'))}};
+for(const b of document.querySelectorAll('.chip[data-f]'))b.addEventListener('click',()=>{who=b.dataset.f;for(const x of document.querySelectorAll('.chip[data-f]'))x.setAttribute('aria-pressed',x===b);apply()});
+const ob=document.getElementById('optBtn');
+ob.addEventListener('click',()=>{showOpt=!showOpt;ob.setAttribute('aria-pressed',showOpt);apply()});
+
+document.getElementById('oe').innerHTML=OE.map(r=>`<tr>${r.map((c,i)=>`<td${i===3?' class="d"':''}>${i===0?'<b>'+esc(c)+'</b>':esc(c)}</td>`).join('')}</tr>`).join('');
+const fd=s=>{const x=D(s);return x.toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'numeric'})};
+document.getElementById('hi').innerHTML=M.map(([c,d,q])=>`<tr><td><b style="color:var(--pink)">${c}</b></td><td class="d">${fd(d)}</td><td>${esc(q)}</td></tr>`).join('');
+document.getElementById('ex').innerHTML=G.find(x=>x[0]==='Extras opcionales')[1].map(([n,o,s,e,k,b])=>`<li>${esc(n)} <span class="mut">(${fd(s)} a ${fd(e)}, <code>${esc(b)}</code>)</span></li>`).join('');
+const RB=[['develop','Integración: ya incluye el plan y el flujo','A'],['docs/consulta-docente','Plan y consulta de ética al docente','A'],['infra/registro-entorno','Digest de Docker y SHA-256 de modelos','R'],['biblio/verificar-referencias','Cotejar las 20 referencias del ampliado','C'],['biblio/revision-sistematica','Búsqueda, cribado y matriz de síntesis','C'],['corpus/consecucion-mensajes','Convocatoria y consentimientos','C']];
+document.getElementById('rb').innerHTML=RB.map(([b,t2,o])=>`<tr><td><code>${esc(b)}</code></td><td>${esc(t2)}</td><td>${W[o]}</td></tr>`).join('');
+
+let st={};try{st=JSON.parse(localStorage.getItem('plan-ag')||'{}')}catch(e){}
+document.getElementById('ag').innerHTML=AG.map((a,i)=>`<li><input type="checkbox" id="ag${i}" ${st[i]?'checked':''}><label for="ag${i}">${esc(a)}</label></li>`).join('');
+document.getElementById('ag').addEventListener('change',e=>{const i=e.target.id.slice(2);st[i]=e.target.checked;try{localStorage.setItem('plan-ag',JSON.stringify(st))}catch(err){}});
+
+for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',()=>{const txt=document.getElementById(b.dataset.c).innerText;navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copiado'},()=>{b.textContent='Seleccioná y copiá'})});
+
+const s=document.getElementById('flow');
+const drawFlow=()=>{
+ const Wd=s.clientWidth,H=s.clientHeight,L=110,R=Wd-20,yM=40,yD=110,yF=185;
+ const x=f=>L+(R-L)*f;
+ const feat=[[.06,.24,'corpus/…'],[.2,.4,'modelos/…'],[.36,.56,'eval/…'],[.62,.8,'redaccion/…']];
+ const tags=[[.02,'v0.9-pre-protocolo'],[.5,'v1.0-freeze'],[.95,'v1.0-tesina']];
+ let o=`<text x="10" y="${yM+5}" fill="#eef6ff" font-size="14" font-weight="700">master</text><text x="10" y="${yD+5}" fill="#8fd3ff" font-size="14" font-weight="700">develop</text><text x="10" y="${yF+5}" fill="#a9c1da" font-size="14">tareas</text>`;
+ o+=`<line x1="${L}" y1="${yM}" x2="${R}" y2="${yM}" stroke="#eef6ff" stroke-width="3"/><line x1="${L}" y1="${yD}" x2="${R}" y2="${yD}" stroke="#8fd3ff" stroke-width="3"/>`;
+ for(const[a,b,n]of feat){o+=`<path d="M${x(a)} ${yD} C${x(a)+18} ${yF},${x(a)+18} ${yF},${x(a)+36} ${yF} L${x(b)-36} ${yF} C${x(b)-18} ${yF},${x(b)-18} ${yF},${x(b)} ${yD}" fill="none" stroke="#a9c1da" stroke-width="2" stroke-dasharray="5 4"/><text x="${(x(a)+x(b))/2}" y="${yF+20}" fill="#a9c1da" font-size="13" text-anchor="middle">${n}</text><circle cx="${x(b)}" cy="${yD}" r="5" fill="#8fd3ff"/>`}
+ for(const[f,n]of tags){o+=`<path d="M${x(f)} ${yD} L${x(f)} ${yM}" stroke="#ff5c8a" stroke-width="2"/><rect x="${x(f)-6}" y="${yM-6}" width="12" height="12" transform="rotate(45 ${x(f)} ${yM})" fill="#ff5c8a"/><text x="${Math.min(Math.max(x(f),L+60),R-60)}" y="${yM-14}" fill="#ff5c8a" font-size="13" font-weight="700" text-anchor="middle">${n}</text>`}
+ o+=`<text x="${x(.3)}" y="${yD-10}" fill="#8fd3ff" font-size="13" text-anchor="middle">pull request + revisión</text>`;
+ s.setAttribute('viewBox',`0 0 ${Wd} ${H}`);s.innerHTML=o;
+};
+const ro=new ResizeObserver(drawFlow);ro.observe(s);
+}
+</script>
+</body>
+</html>

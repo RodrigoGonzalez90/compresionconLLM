@@ -1,11 +1,16 @@
 # Avances de la tesina
 
-Carpeta de trabajo con los **borradores, plantillas y herramientas** de cada mes del plan de la tesina (Compresión sin pérdida de mensajes en español con modelos de lenguaje pequeños, para comunicaciones de bajo ancho de banda). Base: `Plan Tesina Gonzalez-Guaimas_ampliado.docx`.
+Carpeta de trabajo con los **borradores, plantillas y herramientas** de cada mes del plan de la tesina (Compresión sin pérdida de mensajes en español con modelos de lenguaje pequeños, para comunicaciones de bajo ancho de banda).
+
+**Alcance (acordado el 10/12/2026):** los objetivos fijos son los cuatro del plan validado (`Plan Tesina Gonzalez-Guaimas.docx`). Lo que agrega `Plan Tesina Gonzalez-Guaimas_ampliado.docx` (H1 a H6 con márgenes, ablación, determinismo, memoria, LoRa, más líneas base) entra como **extras opcionales**. Las plantillas de esta carpeta siguen al ampliado: usarlas en la medida del núcleo.
+
+**Plan con fechas, hitos y responsables:** [`plan_de_trabajo.html`](plan_de_trabajo.html). **Flujo de ramas:** [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 Cada carpeta de mes tiene su `README.md` con el orden de trabajo y el criterio de salida.
 
 ## Dónde empezar (esta semana)
-1. `00_antes_de_empezar/checklist_semana_0.md`: commit y tag del sistema, reparto, aprobación del plan.
+0. `plan_de_trabajo.html`: agenda del viernes 11/12 y ramas de la semana 1.
+1. `00_antes_de_empezar/checklist_semana_0.md`: reparto, aprobación del plan (el commit y el tag del sistema ya están hechos).
 2. `mes_1_protocolo_y_corpus/01_mensajes_reales/plan_consecucion.md`: **lanzar ya la búsqueda de mensajes reales** (es lo más lento).
 3. `mes_1_protocolo_y_corpus/01_mensajes_reales/consulta_docente_etica.md`: enviar la consulta al docente.
 
