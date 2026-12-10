@@ -20,10 +20,13 @@ import logging
 import struct
 import time
 import zlib
-from dataclasses import dataclass
-from typing import Iterator, List, Tuple
+from dataclasses import dataclass, field
+from typing import Iterator, List, Optional, Tuple
 
+from src.arith import HDR_ARIT, ArithDecoder, decode_token, varint_decode
+from src.bloqueo import usar_modelo
 from src.llm_backend import BLOCK_TOKENS, LLMBackend, TOP_K, normalize_token
+from src.memoria import (MemoriaAdaptativa, decode_token_mem, epoca_de_marcador, es_marcador_mem)
 
 log = logging.getLogger(__name__)
 
@@ -40,6 +43,7 @@ class MensajeDecodificado:
     modo: str = "lossless"
     crc_ok: bool = True
     decode_ms: float = 0.0
+    tok_ids: List[int] = field(default_factory=list)  # ids de vocabulario decodificados (para que la memoria aprenda)
 
 
 # ─── Iterador de bits ──────────────────────────────────────────────────────────
@@ -109,7 +113,76 @@ class LMDecoder:
         raw = self.backend.top_tokens(context)
         return [normalize_token(tok) for tok, _ in raw]
 
-    def decodificar(self, datos: bytes) -> MensajeDecodificado:
+    def _decodificar_arit(self, datos: bytes, t0: float,
+                          memoria: Optional[MemoriaAdaptativa] = None) -> MensajeDecodificado:
+        """Paquete aritmético: 0x41 + varint(n) + crc8 + payload.
+        Con memoria: marcador 0x80|época + varint(n) + crc8 + payload; `memoria` debe ser idéntica a la del emisor."""
+        def error(msg: str) -> MensajeDecodificado:
+            return MensajeDecodificado(
+                texto_reconstruido="", esqueleto=f"[error: {msg}]", ids_tokens=[],
+                modo="lossless_crc_error", crc_ok=False,
+                decode_ms=(time.perf_counter() - t0) * 1000,
+            )
+
+        if not hasattr(self.backend, "start_block"):
+            return error("backend sin IDs, no puede decodificar aritmético")
+        con_memoria = es_marcador_mem(datos[0])
+        try:
+            if con_memoria:
+                if memoria is None:
+                    return error("paquete con memoria y sin memoria local")
+                if epoca_de_marcador(datos[0]) != epoca_de_marcador(memoria.epoca | 0x80):
+                    return error(f"época de memoria distinta (paquete {epoca_de_marcador(datos[0])}, "
+                                 f"local {epoca_de_marcador(memoria.epoca | 0x80)})")
+            n_tokens, pos = varint_decode(datos, 1)
+            crc_expected = datos[pos]
+        except IndexError:
+            return error("payload demasiado corto")
+        dec = ArithDecoder(datos[pos + 1:])
+        self.backend.reset()
+
+        raw = bytearray()
+        rangos: List[int] = []
+        ids: List[int] = []
+        try:
+            top: List[Tuple[int, float]] = []
+            k_arit = getattr(self.backend, "top_k_arit", None)   # mismo K que el emisor (lo verifica el handshake)
+            pk = (k_arit,) if k_arit else ()
+            for k in range(n_tokens):
+                if k % BLOCK_TOKENS == 0:
+                    top = self.backend.start_block(*pk)
+                if con_memoria:
+                    rank, tid = decode_token_mem(dec, top, self._id_bits, memoria, ids[max(0, k - 2):k])
+                else:
+                    rank, tid = decode_token(dec, top, self._id_bits)
+                ids.append(tid)
+                rangos.append(min(rank, TOP_K))
+                raw += self.backend.id_to_bytes(tid)
+                if (k + 1) % BLOCK_TOKENS and k + 1 < n_tokens:
+                    top = self.backend.advance(tid, *pk)
+        except Exception as exc:  # flujo desincronizado → ids inválidos
+            log.warning("Decodificación aritmética falló: %s", exc)
+
+        crc_ok = len(rangos) == n_tokens and (zlib.crc32(bytes(raw)) & 0xFF) == crc_expected
+        if not crc_ok:
+            log.warning("CRC8 mismatch en paquete aritmético — nodos con logprobs distintos")
+        return MensajeDecodificado(
+            texto_reconstruido=bytes(raw).decode("utf-8", errors="replace"),
+            esqueleto=f"[lossless·{n_tokens}tok·arit{'·mem' if con_memoria else ''}]",
+            ids_tokens=rangos,
+            modo="lossless" if crc_ok else "lossless_crc_error",
+            crc_ok=crc_ok,
+            decode_ms=(time.perf_counter() - t0) * 1000,
+            tok_ids=ids,
+        )
+
+    def decodificar(self, datos: bytes, memoria: Optional[MemoriaAdaptativa] = None) -> MensajeDecodificado:
+        """Decodifica un paquete (ver `_decodificar`). Toma el candado del modelo: la recepción corre en un
+        hilo aparte y el contexto del modelo es uno solo."""
+        with usar_modelo(self.backend):
+            return self._decodificar(datos, memoria)
+
+    def _decodificar(self, datos: bytes, memoria: Optional[MemoriaAdaptativa] = None) -> MensajeDecodificado:
         t0 = time.perf_counter()
         if not datos:
             return MensajeDecodificado(texto_reconstruido="", esqueleto="", ids_tokens=[])
@@ -125,6 +198,9 @@ class LMDecoder:
                 modo="raw",
                 decode_ms=(time.perf_counter() - t0) * 1000,
             )
+
+        if hdr == HDR_ARIT or es_marcador_mem(hdr):
+            return self._decodificar_arit(datos, t0, memoria)
 
         if hdr != HDR_LOSSLESS:
             texto = datos.decode("utf-8", errors="replace")

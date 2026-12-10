@@ -21,12 +21,14 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import platform
 import time
 import uuid
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from src.bloqueo import usar_modelo
 from src.llm_backend import BLOCK_TOKENS, TOP_K
 
 log = logging.getLogger(__name__)
@@ -94,16 +96,34 @@ class Sincronizador:
     # ── Perfil y calibración locales ──────────────────────────────────────────
 
     def calibracion(self) -> dict:
+        if self._cal is not None:
+            return self._cal
+        with usar_modelo(self.backend):   # usa el modelo: no puede cruzarse con una decodificación en curso
+            return self._calibrar()
+
+    def _calibrar(self) -> dict:
         if self._cal is None:
             be = self.backend
             ids = [i for _, i in be.tokenize_with_ids(CALIB_TEXT)]
-            top = be.start_block()
+            from src.arith import freqs_from_top
+            # La huella `fpa` se calcula con el mismo K que usa el aritmético (top_k_arit): si dos nodos
+            # tienen un K distinto, sus tablas y su huella difieren y el par no habilita el aritmético.
+            k_arit = getattr(be, "top_k_arit", None)
+            pk = (k_arit,) if k_arit else ()
+            top = be.start_block(*pk)
             pos = []
+            h = hashlib.sha256()
             for k, tid in enumerate(ids):
-                pos.append({"i": [i for i, _ in top], "l": [round(lp, 4) for _, lp in top]})
+                # La calibración para el esquema por rank y para el handshake de otra arquitectura sigue
+                # usando los TOP_K primeros (el top-K_arit empieza con ellos): mismo tamaño y mismo `fp`.
+                pos.append({"i": [i for i, _ in top[:TOP_K]], "l": [round(lp, 4) for _, lp in top[:TOP_K]]})
+                # Tablas de frecuencias enteras exactas (sin redondear los logprobs): si coinciden
+                # en ambos nodos, el codificador aritmético es seguro entre ellos.
+                f, fe = freqs_from_top(top)
+                h.update(repr((f, fe)).encode())
                 if k + 1 < len(ids):
-                    top = be.advance(tid)
-            self._cal = {"ids_texto": ids, "pos": pos}
+                    top = be.advance(tid, *pk)
+            self._cal = {"ids_texto": ids, "pos": pos, "fpa": h.hexdigest()[:16]}
         return self._cal
 
     def _instancia(self) -> str:
@@ -123,10 +143,14 @@ class Sincronizador:
                 "modelo": self.backend.model_id,
                 "block":  BLOCK_TOKENS,
                 "top_k":  TOP_K,
+                "top_k_arit": getattr(self.backend, "top_k_arit", TOP_K),   # informativo; la huella fpa ya lo refleja
                 "arch":   platform.machine(),
                 "llama":  llama_ver,
                 "fp":     hashlib.sha256(orden.encode()).hexdigest()[:16],
+                "fpa":    cal["fpa"],
                 "instancia": self._instancia(),
+                # Soporta la memoria adaptativa por par (src/memoria.py). LM_MEMORIA=0 la apaga.
+                "memoria": 0 if os.getenv("LM_MEMORIA", "1") == "0" else 1,
             }
         return self._perfil
 
@@ -142,6 +166,13 @@ class Sincronizador:
             return {"modo": "incompatible", "motivo": "tokenizador distinto"}
         delta = discrepancia(self.calibracion(), cal_remota)
         gap_min = max(GAP_MIN, SAFETY * 2 * delta)
+        if os.getenv("SYNC_COMPENSAR") != "1":
+            # Medido entre x86 y ARM: δ≈0.9 aun con kernels genéricos, y la compensación no está
+            # validada en hardware real. Por defecto no se comprime con pares de otro tipo.
+            local, rem = self.perfil().get("arch"), remoto.get("arch")
+            motivo = (f"arquitectura distinta ({local} / {rem})" if local != rem
+                      else "los cálculos numéricos difieren entre ambos nodos")
+            return {"modo": "incompatible", "motivo": motivo, "delta": round(delta, 5), "arquitectura": True}
         return {"modo": "compensado", "delta": round(delta, 5), "gap_min": round(gap_min, 4),
                 **self.estimar_costo(gap_min)}
 
@@ -170,7 +201,11 @@ class Sincronizador:
         if not self.compatible(remoto):
             return {"modo": "incompatible", "motivo": "modelo/formato distinto"}
         if remoto.get("fp") == self.perfil()["fp"]:
-            return {"modo": "rapido", "delta": 0.0, "gap_min": None}
+            # arit: ambos nodos generan las mismas tablas de frecuencias enteras
+            arit = remoto.get("fpa") is not None and remoto["fpa"] == self.perfil()["fpa"]
+            # memoria: ambos la soportan y hay aritmético verificado (la memoria exige tablas idénticas)
+            memoria = arit and remoto.get("memoria") == 1 and self.perfil().get("memoria") == 1
+            return {"modo": "rapido", "delta": 0.0, "gap_min": None, "arit": arit, "memoria": bool(memoria)}
         return None
 
     # ── Registro persistente por par ──────────────────────────────────────────

@@ -24,13 +24,17 @@ from __future__ import annotations
 
 import logging
 import math
+import os
 import struct
 import time
 import zlib
 from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
 
+from src.arith import HDR_ARIT, ArithEncoder, encode_token, varint_encode
+from src.bloqueo import usar_modelo
 from src.llm_backend import BLOCK_TOKENS, LLMBackend, TOP_K, normalize_token
+from src.memoria import MemoriaAdaptativa, encode_token_mem, es_marcador_mem, marcador_mem
 
 log = logging.getLogger(__name__)
 
@@ -96,6 +100,8 @@ class PaqueteLossless:
     bytes_transmitidos: int
     modo: str = "lossless"
     encode_ms: float = 0.0
+    codec: str = "rank"   # "rank" (esquema por posición) | "arit" (codificador aritmético)
+    tok_ids: List[int] = field(default_factory=list)  # ids de vocabulario de los tokens (para que la memoria aprenda)
 
     @property
     def n_tokens(self) -> int:
@@ -113,7 +119,10 @@ class PaqueteLossless:
 
     @property
     def esqueleto(self) -> str:
-        return f"[lossless·{self.n_tokens}tok·{self.modo}]"
+        extra = "·arit" if self.codec == "arit" and self.modo == "lossless" else ""
+        if extra and self.datos and es_marcador_mem(self.datos[0]):
+            extra += "·mem"   # paquete con memoria adaptativa
+        return f"[lossless·{self.n_tokens}tok·{self.modo}{extra}]"
 
     @property
     def ids_tokens(self) -> List[int]:
@@ -209,17 +218,70 @@ class LMEncoder:
     def _next_token_from_hf(self, text_remaining: str) -> str:
         return self.backend.next_token(text_remaining)
 
-    def comprimir(
+    def _comprimir_arit(self, texto: str, tok_pairs, bytes_orig: int, t0: float,
+                        memoria: Optional[MemoriaAdaptativa] = None) -> PaqueteLossless:
+        """Camino aritmético: mismas llamadas al backend que el decoder, un solo flujo.
+
+        Con `memoria`, la tabla de frecuencias de cada token mezcla la del modelo con la estadística
+        del emisor (ver src/memoria.py); el decodificador debe recibir una memoria idéntica.
+        """
+        enc = ArithEncoder()
+        rangos: List[int] = []
+        n = len(tok_pairs)
+        top: List[Tuple[int, float]] = []
+        ids = [i for _, i in tok_pairs]
+        k_arit = getattr(self.backend, "top_k_arit", None)   # K de la tabla del aritmético (backend real)
+        pk = (k_arit,) if k_arit else ()
+        for k, (_tok, tok_id) in enumerate(tok_pairs):
+            if k % BLOCK_TOKENS == 0:
+                top = self.backend.start_block(*pk)
+            if memoria is None:
+                rangos.append(min(encode_token(enc, top, tok_id, self._id_bits), TOP_K))
+            else:
+                rangos.append(min(encode_token_mem(enc, top, tok_id, self._id_bits, memoria, ids[max(0, k - 2):k]), TOP_K))
+            if (k + 1) % BLOCK_TOKENS and k + 1 < n:
+                top = self.backend.advance(tok_id, *pk)
+
+        raw_bytes = texto.encode("utf-8")
+        crc8 = zlib.crc32(raw_bytes) & 0xFF
+        if memoria is None:
+            datos_lossless = bytes([HDR_ARIT]) + varint_encode(n) + bytes([crc8]) + enc.finish()
+        else:
+            datos_lossless = bytes([marcador_mem(memoria.epoca)]) + varint_encode(n) + bytes([crc8]) + enc.finish()
+        datos_raw = HDR_RAW + raw_bytes
+        if len(datos_raw) <= len(datos_lossless):
+            datos, modo = datos_raw, "raw"
+        else:
+            datos, modo = datos_lossless, "lossless"
+        return PaqueteLossless(
+            datos=datos, texto_original=texto, rangos=rangos, bytes_originales=bytes_orig,
+            bytes_transmitidos=len(datos), modo=modo, codec="arit",
+            encode_ms=(time.perf_counter() - t0) * 1000, tok_ids=ids,
+        )
+
+    def comprimir(self, *args, **kwargs) -> PaqueteLossless:
+        """Comprime un mensaje (ver `_comprimir`). Toma el candado del modelo: la API codifica y decodifica
+        en hilos distintos y el contexto del modelo es uno solo."""
+        with usar_modelo(self.backend):
+            return self._comprimir(*args, **kwargs)
+
+    def _comprimir(
         self,
         texto: str,
         gap_min: Optional[float] = None,
         force_raw: bool = False,
+        arit: Optional[bool] = None,
+        memoria: Optional[MemoriaAdaptativa] = None,
     ) -> PaqueteLossless:
         """
         gap_min: ventaja mínima (logprob) sobre ambos vecinos y sobre el fondo del top-K
                  para usar rank; se calcula en el handshake con un par de otra arquitectura.
                  None = nodos idénticos (chequeo estándar).
         force_raw: omite el LM y emite el paquete raw (par incompatible).
+        arit: usa el codificador aritmético (requiere par con logprobs idénticos, verificado
+              en el handshake). None → variable de entorno LM_ARIT (activo salvo LM_ARIT=0), que es
+              lo que rige en canales sin handshake (radio). Ignorado si hay gap_min o el backend
+              no expone IDs (Ollama).
         """
         t0 = time.perf_counter()
         bytes_orig = len(texto.encode("utf-8"))
@@ -244,6 +306,12 @@ class LMEncoder:
         else:
             tok_pairs = [(c, -1) for c in texto]
         tok_pairs = [(t, i) for t, i in tok_pairs if t]
+
+        if arit is None:
+            arit = os.getenv("LM_ARIT", "1") != "0"   # activo por defecto; LM_ARIT=0 lo apaga
+        if (arit and gap_min is None and hasattr(self.backend, "start_block")
+                and all(i >= 0 for _, i in tok_pairs)):
+            return self._comprimir_arit(texto, tok_pairs, bytes_orig, t0, memoria)
 
         def emit(matched_rank: Optional[int], top, tok: str, tok_id: int) -> None:
             nonlocal oov_count

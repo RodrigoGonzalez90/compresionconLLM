@@ -24,6 +24,14 @@ Los algoritmos clásicos como gzip funcionan razonablemente bien a partir de ~40
 
 La idea central: si dos nodos tienen el mismo modelo de lenguaje, el emisor no necesita enviar los tokens del mensaje — solo necesita enviar **el lugar que cada token ocupa en la lista de predicciones del modelo**.
 
+> **Configuración por defecto actual** (resultado de la investigación en [`investigacion/`](investigacion/README.md)):
+> Qwen2.5-**0,5B** + **vocabulario podado** `es29k` (29.668 tokens) + **codificador aritmético**.
+> Las secciones *Cómo funciona paso a paso*, *Esquema de codificación de bits* y *Resultados validados*
+> describen la v2 original (Qwen 1,5B + esquema por *rank*), que sigue disponible con
+> `MODELO=qwen2.5:1.5b`, `VOCAB_PODA=none` y `LM_ARIT=0`. El codificador aritmético y la poda se
+> explican en [Codificador aritmético](#codificador-aritmético-por-defecto) y
+> [Vocabulario podado](#vocabulario-podado-por-defecto).
+
 ### Cómo funciona paso a paso
 
 Dado el mensaje: *"La historia de las telecomunicaciones comenzó con el telégrafo"*
@@ -94,9 +102,61 @@ Si el largo del payload lossless supera el texto crudo, el marcador cambia a `0x
 
 CRC32 es un checksum rápido (4 bytes) calculado sobre el texto original. **No es para recuperación de errores** — LoRa ya tiene corrección de errores (FEC) a nivel de radio. Es un **detector de divergencia del KV cache**: si los dos nodos no reproducen exactamente el mismo estado interno del LLM, el texto reconstruido diverge silenciosamente. El CRC32 lo detecta. Si `CRC32(texto_reconstruido) ≠ CRC32_del_header`, el receptor reporta `crc_ok: false`.
 
+### Codificador aritmético (por defecto)
+
+En lugar de transmitir la *posición* del token (1, 4, 7 o 10 bits fijos), el codificador aritmético (`src/arith.py`) transmite su **probabilidad real**: un token con p≈0,99 cuesta ~0,015 bits en vez de 1. Es un codificador de rangos entero de 32 bits; cada posición tiene 64 símbolos (ranks del top-64) más un símbolo de *escape* seguido del vocab ID para los tokens fuera del top-64. Las frecuencias (suma 65.536) se derivan de los logprobs con `math.exp` + piso, de forma determinista.
+
+```
+┌────────┬──────────────────┬─────────────┬──────────────────────────────┐
+│ 0x41   │ N tokens (varint)│ CRC8 (1 B)  │ flujo aritmético (sin ceros  │
+│ 1 byte │ 1–2 bytes        │             │ finales; el decoder los lee) │
+└────────┴──────────────────┴─────────────┴──────────────────────────────┘
+```
+
+Header de 3 bytes en lugar de 7 (el CRC8 detecta ~99,6 % de las divergencias frente a ~100 % del CRC32). Si el paquete aritmético no es menor que el texto crudo, se envía raw (`0x52`) igual que antes. El decoder distingue los formatos por el primer byte, así que el esquema por rank sigue funcionando.
+
+**Costo: exige logprobs idénticos bit a bit** entre los dos nodos. Un solo bit distinto desincroniza el resto del bloque (el CRC lo detecta pero no hay retransmisión). Por eso:
+
+- En canales **con handshake** (HTTP), cada nodo calcula `fpa`, un hash de las tablas de frecuencias enteras sobre un texto de calibración, y el aritmético se activa solo si coincide con el del par (`arit: true` en el registro de sincronización). Con pares de otra arquitectura (x86 vs ARM) el `fpa` difiere y se usa el esquema por rank/raw.
+- En canales **sin handshake** (radio) rige `LM_ARIT` (`1` por defecto) sin verificar al par: ambos nodos deben ser idénticos (misma imagen, misma arquitectura).
+
+Resultado medido (Qwen 1,5B, 258 mensajes, round-trip real): **41–42 % menos bytes** que el esquema por rank. Detalle en [`investigacion/notebooks/01_rank_vs_aritmetico.ipynb`](investigacion/notebooks/01_rank_vs_aritmetico.ipynb).
+
+### Memoria adaptativa por par
+
+El modelo no sabe cómo escribe cada usuario: los primeros tokens de un mensaje y lo que repite (nombres, códigos, frases de apertura) le salen caros. Con la memoria, cada nodo cuenta qué suele seguir a cada contexto y mezcla esa estadística con la tabla del modelo antes de codificar (`src/memoria.py`). Aprende por **emisor**: lo que A le envía a B se aprende en las dos puntas, y lo que B le envía a A es otra memoria.
+
+- Se activa sola con pares verificados por el handshake (`memoria: true` en el registro de sincronización) que también la soportan; en canales de radio no se usa.
+- Los dos nodos tienen que tener la misma memoria. Cambia en **puntos de control** (épocas) que el emisor propone cada 5 mensajes confirmados y el receptor verifica por huella (`POST /api/memoria/proponer`); el byte marcador del paquete lleva la época y no agrega bytes.
+- Si el receptor no tiene la memoria que usó el emisor (reinstalación, borrado), rechaza el paquete, el emisor lo reenvía sin memoria y la cadena se rehace sola. El estado se guarda en `data/memoria/` y sobrevive a los reinicios.
+- Es privada: `GET /api/memoria` muestra el estado por par y `DELETE /api/memoria` (o `/api/memoria/{par}`) la borra.
+- Medido con dos nodos reales (40 mensajes operativos): 1.611 → 1.189 bytes (**−26 %**) con un reinicio del receptor y una pérdida de su memoria en el camino, 40 de 40 exactos. Sobre mensajes variados (chat) no mejora ni empeora. Detalle y límites en [`investigacion/README.md`](investigacion/README.md).
+
+### Vocabulario podado (por defecto)
+
+Qwen2.5 tiene 151.936 tokens, pero el español usa pocos miles. `src/vocab_prune.py` genera un GGUF con las filas de `token_embd` y `output.weight` recortadas a los **29.668 tokens más usados en español** (lista `vocab/qwen2.5.es29k.json`, elegida con una muestra de Wikipedia-es y frases conversacionales; los 256 tokens de un byte y los especiales siempre se conservan).
+
+- El tokenizador original sigue tokenizando (`vocab_only`); un token podado se re-expresa con los conservados más largos que lo componen, así que **cualquier texto sigue siendo representable** (cirílico, japonés, emoji) y se reconstruye exacto.
+- El GGUF podado se **genera solo** al arrancar (requiere el paquete `gguf`, ya en `requirements.txt`) en `/app/.cache/podado/` y es determinista: mismo GGUF original + misma lista → mismo archivo. El `model_id` del handshake incluye la huella de la lista.
+- Efecto medido (Qwen 0,5B): **~25–27 % más rápido** (A/B alternado) y **~7–8 % menos bytes** que con vocabulario completo (Wikipedia 19,6→18,3 %, chat 26,9→24,7 %). Detalle en [`investigacion/notebooks/03_poda_vocabulario.ipynb`](investigacion/notebooks/03_poda_vocabulario.ipynb).
+
+Variables de entorno (en `.env`; **ambos nodos de un par deben usar la misma configuración**):
+
+| Variable | Por defecto | Efecto |
+|---|---|---|
+| `BACKEND` | `llamacpp` | `ollama` no expone logprobs fiables ni IDs: sin aritmético ni poda |
+| `MODELO` | `qwen2.5:0.5b` | `qwen2.5:1.5b` comprime algo más y es más lento |
+| `VOCAB_PODA` | `es29k` | `none` usa el vocabulario completo |
+| `LM_ARIT` | `1` | `0` fuerza el esquema por rank en canales sin handshake |
+| `LM_TOP_K_ARIT` | `256` | tokens más probables en la tabla del aritmético (más un escape). **Ambos nodos deben coincidir**: la huella `fpa` del handshake depende de él y, si difiere, el par cae a rank o a texto crudo. `64` era el valor anterior (comprime ~7 % menos) |
+| `LM_MEMORIA` | `1` | `0` apaga la memoria adaptativa por par (ver abajo) |
+| `MODELO_PODADO` | — | ruta a un GGUF podado propio (experimentos; necesita su `.keep.json`) |
+
 ---
 
 ## Resultados validados
+
+> Resultados históricos de la v2 original (Qwen 1,5B + esquema por rank). Los de la configuración actual están en [`investigacion/`](investigacion/README.md).
 
 Experimento con 25 mensajes en 5 rangos de tamaño y 4 categorías de contenido. Todos los mensajes se reconstruyeron exactamente (100% lossless).
 
@@ -367,7 +427,7 @@ Para mitigar esto, la UI incluye un **corrector ortográfico automático** (`pys
 ## Requisitos
 
 - Docker Desktop (Windows/Mac) o Docker Engine (Linux)
-- 4 GB de RAM mínimo por nodo (el modelo ocupa ~1 GB en Q4)
+- 4 GB de RAM mínimo por nodo (el modelo por defecto, Qwen 0,5B podado, ocupa ~0,3 GB; con `qwen2.5:1.5b` completo, ~1 GB)
 - Conexión a internet la primera vez (para descargar el modelo desde HuggingFace Hub)
 - **Para LoRa serial**: módulo RYLR896 + adaptador USB-UART (CH340/CP2102)
 - **Para LoRa WiFi**: XIAO ESP32S3 + Wio-SX1262, en la misma red WiFi que el servidor
@@ -393,7 +453,7 @@ cp .env.example .env   # editar NODE_ID, PORT si es necesario
 NODE_ID=nodo-1
 PORT=8001
 BACKEND=llamacpp
-MODELO=qwen2.5:1.5b
+MODELO=qwen2.5:0.5b      # ambos nodos: mismo MODELO, VOCAB_PODA y LM_ARIT
 OWN_URL=http://host.docker.internal:8001
 
 ./run_docker.sh setup
@@ -404,7 +464,7 @@ OWN_URL=http://host.docker.internal:8001
 NODE_ID=nodo-2
 PORT=8002
 BACKEND=llamacpp
-MODELO=qwen2.5:1.5b
+MODELO=qwen2.5:0.5b
 OWN_URL=http://host.docker.internal:8002
 
 ./run_docker.sh setup
@@ -445,11 +505,12 @@ El notebook ejecuta 25 mensajes de prueba y genera análisis de compresión, cos
 
 | Endpoint | Método | Descripción |
 |---|---|---|
-| `/api/enviar` | POST | Comprime y envía un mensaje al canal seleccionado |
-| `/api/recibir` | POST | Recibe, decodifica y almacena un mensaje entrante |
+| `/api/enviar` | POST | Comprime y envía un mensaje al canal seleccionado (hasta 50.000 caracteres) |
+| `/api/recibir` | POST | Recibe un mensaje entrante. Con `async_ok` lo acepta enseguida y lo descomprime en la [cola de recepción](#cola-de-recepción); sin él, lo descomprime en la misma petición |
+| `/api/recepcion/{id}` | GET | Resultado de la descompresión de un mensaje aceptado en la cola (lo consulta el emisor) |
 | `/api/mensajes` | GET | Lista todos los mensajes persistidos |
 | `/api/mensajes/{id}` | DELETE | Elimina un mensaje por ID |
-| `/api/mensajes` | DELETE | Elimina todos los mensajes |
+| `/api/mensajes` | DELETE | Elimina todos los mensajes, o solo los de los canales indicados con `?canal_id=` |
 
 **Respuesta de `/api/enviar`** (campos relevantes):
 
@@ -467,6 +528,19 @@ El notebook ejecuta 25 mensajes de prueba y genera análisis de compresión, cos
 }
 ```
 
+### Cola de recepción
+
+Descomprimir cuesta unos 15 ms por token, así que un mensaje largo tarda en el receptor decenas de segundos o minutos. Antes, el emisor esperaba la descompresión dentro de la misma petición (con un tiempo de espera de 120 s), lo cual fijaba un tope de tamaño y dejaba el servidor del receptor ocupado. Ahora:
+
+1. **El emisor comprime** (en un hilo, sin frenar al servidor) y entrega el paquete con `POST /api/recibir` y `async_ok: true`.
+2. **El receptor lo acepta enseguida** (`aceptado: true`), lo guarda como `en_cola` y lo descomprime en segundo plano, **de a uno y en orden de llegada** (también conserva el orden por emisor que necesita la [memoria adaptativa](#memoria-adaptativa-por-par)). La cola admite hasta 50 mensajes; si está llena responde 503.
+3. **El emisor consulta** `GET /api/recepcion/{id}` con una espera creciente (de 0,4 a 2,5 s) hasta que el receptor termina. El mensaje saliente pasa por `enviando` → `verificando` → `confirmado`. La consulta evita depender de la dirección de retorno del emisor. Tiempo total de espera: 600 s más 0,2 s por token.
+4. Si el receptor no tiene la memoria con la que se comprimió, el emisor lo ve en la consulta y **reenvía sin memoria** (como antes).
+
+Compatibilidad: un receptor anterior ignora `async_ok` y descomprime en la misma petición; el emisor lo detecta porque la respuesta no trae `aceptado` y la trata como respuesta final. Un emisor anterior no envía `async_ok`, así que el receptor nuevo hace lo de siempre (pero en un hilo). Si un nodo se reinicia con mensajes pendientes, los `en_cola` pasan a `error_rx` y los `verificando` a `transmitido`, con el motivo en el campo `detalle`.
+
+Como el modelo es un solo contexto, codificar y decodificar toman un candado (`src/bloqueo.py`): una operación completa a la vez.
+
 ### Canales
 
 | Endpoint | Método | Descripción |
@@ -475,6 +549,8 @@ El notebook ejecuta 25 mensajes de prueba y genera análisis de compresión, cos
 | `/api/canales` | POST | Crea un nuevo canal |
 | `/api/canales/{id}` | PATCH | Renombra o cambia la URL de un canal |
 | `/api/canales/{id}` | DELETE | Elimina un canal |
+
+**Cada canal muestra solo su conversación.** Cada mensaje guarda el canal por el que salió o por el que llegó (`canal_id`) y, si es entrante, el ID de instancia de quien lo envió (`par_instancia`). La web filtra por eso: al cambiar de canal se ve solo lo de ese canal, y los mensajes nuevos de un canal que no está abierto aparecen como una insignia con el número de no leídos. Dos canales que apuntan al mismo nodo (misma instancia) son una sola conversación. Un mensaje entrante toma el canal de vuelta hacia su emisor; si ese nodo todavía no tiene dirección, el mensaje no tiene canal y se ve en todos hasta que se resuelva («Indicar su IP» o el próximo contacto). Los mensajes guardados antes de este cambio se ubican al arrancar el nodo (los entrantes por el nombre del emisor, los salientes por la URL de destino). «Limpiar» borra solo la conversación abierta: `DELETE /api/mensajes?canal_id=...` (repetible; un valor vacío incluye los mensajes sin canal) y, sin parámetros, todo el historial.
 
 ### LoRa
 
@@ -491,7 +567,7 @@ El notebook ejecuta 25 mensajes de prueba y genera análisis de compresión, cos
 |---|---|---|
 | `/api/firmware/xiao-esp32s3` | GET | Genera y descarga el `.ino` para el gateway ESP32S3 (`?ssid=X&password=Y`) |
 | `/api/estado` | GET | Estado del nodo: backend, modelo, estadísticas |
-| `/ws` | WebSocket | Eventos: `nuevo_mensaje`, `estado_actualizado`, `canales_actualizados` |
+| `/ws` | WebSocket | Eventos: `nuevo_mensaje`, `estado_actualizado`, `mensaje_eliminado`, `canales_actualizados` |
 | `/api/spellcheck` | POST | `{"texto": "..."}` → `{"correcciones": [...], "disponible": true}` |
 
 ---
@@ -511,22 +587,29 @@ El notebook ejecuta 25 mensajes de prueba y genera análisis de compresión, cos
 | Estado | Descripción |
 |---|---|
 | `enviando` | En proceso de codificación y transmisión |
-| `transmitido` | Fragmentos enviados, esperando ACK LoRa |
-| `confirmado` | ACK recibido con `crc_ok = true` |
-| `error_rx` | ACK recibido con `crc_ok = false` (divergencia de KV cache) |
-| `error_tx` | Error de transmisión de red o LoRa |
+| `verificando` | El par HTTP recibió el paquete y lo está descomprimiendo (el emisor consulta el resultado) |
+| `transmitido` | Fragmentos enviados, esperando ACK LoRa (o: este nodo se reinició antes de la confirmación) |
+| `confirmado` | El par lo descomprimió y el CRC coincide (`crc_ok = true`) |
+| `error_rx` | CRC distinto en el par o en este nodo (divergencia de KV cache), o fallo al descomprimir |
+| `error_tx` | Error de transmisión de red o LoRa, el par no confirmó a tiempo o no conoce el mensaje |
+| `en_cola` | Mensaje entrante aceptado, a la espera de descomprimirse |
 | `recibido` | Mensaje entrante decodificado correctamente |
+
+El campo `detalle` de cada mensaje explica en una frase qué está pasando (por ejemplo, cuántos mensajes hay antes en la cola del destino).
 
 ---
 
 ## Modelo de lenguaje
 
-Por defecto se usa **qwen2.5-1.5b-instruct-q4_k_m.gguf** (Qwen, Alibaba): 1.5B parámetros, cuantización 4-bit, ~1 GB en disco y memoria. Vocabulario de ~152k tokens. La descarga es automática desde HuggingFace Hub la primera vez.
+Por defecto se usa **qwen2.5-0.5b-instruct-q4_k_m.gguf** (Qwen, Alibaba): 0,5B parámetros, cuantización 4-bit, con el [vocabulario podado](#vocabulario-podado-por-defecto) a 29.668 tokens (~0,3 GB en disco y memoria). La descarga del original es automática desde HuggingFace Hub la primera vez y la poda se genera sola.
+
+`qwen2.5:1.5b` (1,5B, ~1 GB) sigue disponible: comprime algo más (unos 3–4 puntos porcentuales menos de tamaño final con vocabulario completo) pero es ~1,8× más lento. La elección entre ambos y la comparación completa con Llama 3.2 1B están en [`investigacion/`](investigacion/README.md). La poda (`VOCAB_PODA`) aplica a la familia Qwen2.5 (comparten vocabulario); con otros modelos se usa el vocabulario completo.
 
 El sistema es compatible con cualquier modelo GGUF soportado por llama-cpp-python:
 
 | Nombre Ollama | Repo HuggingFace | Archivo GGUF |
 |---|---|---|
+| `qwen2.5:0.5b` | `Qwen/Qwen2.5-0.5B-Instruct-GGUF` | `qwen2.5-0.5b-instruct-q4_k_m.gguf` |
 | `qwen2.5:1.5b` | `Qwen/Qwen2.5-1.5B-Instruct-GGUF` | `qwen2.5-1.5b-instruct-q4_k_m.gguf` |
 | `phi3:mini` | `microsoft/Phi-3-mini-4k-instruct-gguf` | `Phi-3-mini-4k-instruct-q4.gguf` |
 | `llama3.2:1b` | `bartowski/Llama-3.2-1B-Instruct-GGUF` | `Llama-3.2-1B-Instruct-Q4_K_M.gguf` |

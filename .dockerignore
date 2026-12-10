@@ -10,8 +10,10 @@
 venv/
 env/
 
-# Notebook de análisis (excluido del contenedor)
+# Notebook de análisis e investigación (excluidos del contenedor)
 notebooks/
+investigacion/
+bench/
 
 # Modelo entrenado localmente (se regenera en el build)
 modelos/

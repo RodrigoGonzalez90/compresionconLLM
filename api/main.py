@@ -19,11 +19,13 @@ from src.channels.manager import GestorCanales
 from src.encoder.lm_encoder import LMEncoder
 from src.decoder.lm_decoder import LMDecoder
 from src.llm_backend import build_backend
-from src.sync import Sincronizador
+from src.sync import DATA_DIR, Sincronizador
+from api.memoria_pares import GestorMemoria
 from src.medios import MedioManager
 from src.lora.config import LoRaConfig
 from src.lora.transport import LoRaTransport
 from api.store import MensajeStore
+from api.cola_recepcion import ColaRecepcion
 from api.models import Mensaje
 from api.routes import mensajes as mensajes_router
 from api.routes import ws as ws_router
@@ -36,6 +38,7 @@ from api.routes import sync as sync_router
 from api.routes import medios as medios_router
 from api.routes import nodo as nodo_router
 from api.routes import pares as pares_router
+from api.routes import memoria as memoria_router
 from src import nodo as nodo_store
 from api.routes.ws import manager as ws_manager
 
@@ -48,8 +51,8 @@ async def lifespan(app: FastAPI):
     node_id     = nombre_guardado or os.getenv("NODE_ID", "nodo-1")
     peer_url    = os.getenv("PEER_URL",    "").strip() or None
     own_url     = os.getenv("OWN_URL",     "").strip() or None
-    backend     = os.getenv("BACKEND",     "ollama")
-    modelo      = os.getenv("MODELO",      "phi3:mini").strip()
+    backend     = os.getenv("BACKEND",     "llamacpp")
+    modelo      = os.getenv("MODELO",      "qwen2.5:0.5b").strip()
     ollama_host = os.getenv("OLLAMA_HOST", "http://ollama:11434").strip()
 
     print(f"[meshstatic] Nodo: {node_id}  |  Backend: {backend}  |  Modelo: {modelo}")
@@ -63,6 +66,9 @@ async def lifespan(app: FastAPI):
     lm_decoder = LMDecoder(backend=llm_backend)
     store      = MensajeStore()
     sync       = Sincronizador(llm_backend) if hasattr(llm_backend, "start_block") else None
+    # Memoria adaptativa por par (solo con aritmético verificado; LM_MEMORIA=0 la apaga)
+    memoria    = GestorMemoria(DATA_DIR / "memoria",
+                               activo=sync is not None and os.getenv("LM_MEMORIA", "1") != "0")
 
     # ── LoRa transport ────────────────────────────────────────────────────────
     lora_cfg       = LoRaConfig.load()
@@ -74,7 +80,7 @@ async def lifespan(app: FastAPI):
 
         def _on_recv(payload: bytes, src_addr: int, lora_msg_id: int) -> None:
             asyncio.create_task(_handle_lora_recv(payload, src_addr, lora_msg_id,
-                                                  lm_decoder, store, app.state.node_id, tr, medio))
+                                                  lm_decoder, store, app.state.node_id, tr, medio, gestor_canales))
 
         def _on_ack(db_msg_id: str, crc_ok: bool) -> None:
             asyncio.create_task(_handle_lora_ack(db_msg_id, crc_ok, store))
@@ -96,12 +102,38 @@ async def lifespan(app: FastAPI):
     app.state.gestor_canales = gestor_canales
     app.state.store          = store
     app.state.sync           = sync
+    app.state.memoria        = memoria
     app.state.medios         = medios
     app.state.lora_transport = lora_transport
+
+    # Cola de recepción: el paquete se acepta enseguida y se descomprime en segundo plano (api/cola_recepcion.py)
+    cola_rx = ColaRecepcion(app.state)
+    app.state.cola_rx = cola_rx
+    cola_rx.arrancar()
+    # Mensajes guardados antes de que cada uno registrara su canal: se ubican en la conversación que les corresponde
+    # (entrantes: el canal que se llama como el nodo emisor; salientes: el canal con la URL de destino).
+    for m in store.listar():
+        if m.canal_id:
+            continue
+        if m.direccion == "entrante":
+            c = next((x for x in gestor_canales.listar() if x.tipo == "http" and x.nombre == m.nodo_origen), None)
+        else:
+            c = gestor_canales.por_url(m.nodo_destino) if m.nodo_destino.startswith("http") else None
+        if c is not None:
+            await store.actualizar(m.id, canal_id=c.id, par_instancia=m.par_instancia or c.peer_instancia)
+
+    # Lo que quedó a medias antes de un reinicio no se puede retomar: se marca para que no quede "en cola" para siempre
+    for m in store.listar():
+        if m.estado == "en_cola":
+            await store.actualizar(m.id, estado="error_rx", detalle="El nodo se reinició antes de descomprimirlo")
+        elif m.estado == "verificando":
+            await store.actualizar(m.id, estado="transmitido",
+                                   detalle="Este nodo se reinició antes de recibir la confirmación del destino")
 
     print(f"[meshstatic] API lista — http://0.0.0.0:{os.getenv('PORT', 8000)}")
     yield
 
+    await cola_rx.detener()
     await medios.desconectar_todos()
 
 
@@ -114,11 +146,16 @@ async def _handle_lora_recv(
     node_id: str,
     lora_transport,
     medio=None,
+    gestor_canales=None,
 ) -> None:
     """Procesa un mensaje recibido por LoRa: decodifica, persiste y envía ACK."""
-    decoded = decoder.decodificar(payload)
+    decoded = await asyncio.to_thread(decoder.decodificar, payload)   # en un hilo: no frena al servidor
     bytes_orig = len(decoded.texto_reconstruido.encode())
+    # El canal de radio hacia ese nodo (si existe) es la conversación a la que pertenece el mensaje
+    canal = (gestor_canales.por_direccion_radio(getattr(medio, "id", "lora"), src_addr)
+             if gestor_canales is not None and medio is not None else None)
     msg = Mensaje(
+        canal_id=canal.id if canal else "",
         texto_original=decoded.texto_reconstruido,
         texto_reconstruido=decoded.texto_reconstruido,
         esqueleto=decoded.esqueleto,
@@ -181,6 +218,7 @@ app.include_router(sync_router.router)
 app.include_router(medios_router.router)
 app.include_router(nodo_router.router)
 app.include_router(pares_router.router)
+app.include_router(memoria_router.router)
 
 if WEB_PATH.exists():
     app.mount("/static", StaticFiles(directory=str(WEB_PATH)), name="static")

@@ -22,6 +22,9 @@ ESTADOS = {
     "error_tx":    "Error de transmisión",
     "error_rx":    "Error de recepción (CRC)",
     "recibido":    "Recibido",
+    # Cola de recepción: el receptor acepta el paquete enseguida y lo descomprime en segundo plano
+    "verificando": "Enviado · verificando…",    # saliente: el par lo recibió, falta que lo descomprima y confirme
+    "en_cola":     "En cola · descomprimiendo…",  # entrante: recibido, a la espera de descomprimirse
 }
 
 
@@ -48,6 +51,8 @@ class Mensaje(BaseModel):
     rangos_seq: List[int] = Field(default_factory=list)
     encode_ms: float = 0.0
     decode_ms: float = 0.0
+    detalle: str = ""          # texto breve de lo que está pasando (p. ej. "puesto 2 en la cola del destino")
+    par_instancia: str = ""    # ID de instancia del nodo que lo envió (entrantes): permite ubicarlo en su conversación
 
     model_config = {"from_attributes": True}
 
@@ -78,11 +83,17 @@ class Mensaje(BaseModel):
             "rangos_seq": self.rangos_seq,
             "encode_ms": round(self.encode_ms, 1),
             "decode_ms": round(self.decode_ms, 1),
+            "detalle": self.detalle,
         }
 
 
+# Tope de texto por mensaje (igual al contador de la web). Ya no lo fija el tiempo de espera del emisor:
+# el receptor descomprime en una cola en segundo plano. Lo que acota es el cómputo (unos 15 ms por token).
+MAX_CHARS_MENSAJE = 50_000
+
+
 class EnviarRequest(BaseModel):
-    texto: str = Field(..., min_length=1, max_length=5000)
+    texto: str = Field(..., min_length=1, max_length=MAX_CHARS_MENSAJE)
     nodo_destino: str = Field(default="")
     contexto: str = Field(default="")
     canal_id: str = Field(default="")
@@ -95,10 +106,13 @@ class RecibirRequest(BaseModel):
     nodo_origen_url: Optional[str] = None   # URL del emisor para poder responder
     contexto: str = ""
     timestamp_envio: Optional[str] = None
+    seq: Optional[int] = None               # número de mensaje de la memoria adaptativa del emisor
+    async_ok: bool = False                  # el emisor acepta una respuesta "aceptado" y consulta el resultado después
 
 
 class RecibirResponse(BaseModel):
     ok: bool = True
+    memoria_error: bool = False             # el paquete usaba una memoria que este nodo no tiene: reenviar sin memoria
     id_mensaje: str
     texto_reconstruido: str
     esqueleto: str
@@ -106,6 +120,12 @@ class RecibirResponse(BaseModel):
     bytes_tx: int
     crc_ok: bool = True
     decode_ms: float = 0.0
+    # Cola de recepción: aceptado=True significa "lo recibí y lo descomprimo en segundo plano". El texto y el CRC
+    # se consultan después en GET /api/recepcion/{id_mensaje}. Sin este campo la respuesta es la de siempre
+    # (descomprimido en la misma petición), que es lo que esperan los nodos anteriores.
+    aceptado: bool = False
+    estado: str = ""
+    posicion: int = 0                       # cuántos mensajes hay antes en la cola (0 = el próximo)
 
 
 class EstadoNodo(BaseModel):

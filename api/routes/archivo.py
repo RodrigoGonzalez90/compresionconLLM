@@ -12,6 +12,8 @@ Formato: los bytes directos del encoder
 
 from __future__ import annotations
 
+import asyncio
+
 from fastapi import APIRouter, HTTPException, Request, UploadFile, File
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
@@ -36,7 +38,7 @@ async def exportar(body: ExportarRequest, request: Request):
     El contenido es identico al payload que se transmitiria por radio.
     """
     st      = request.app.state
-    paquete = st.lm_encoder.comprimir(body.texto)
+    paquete = await asyncio.to_thread(st.lm_encoder.comprimir, body.texto)   # en un hilo
 
     n_tokens  = paquete.n_tokens
     encode_ms = round(paquete.encode_ms, 1)
@@ -76,7 +78,7 @@ async def importar(
     if not datos:
         raise HTTPException(status_code=422, detail="Archivo vacío")
 
-    decoded = request.app.state.lm_decoder.decodificar(datos)
+    decoded = await asyncio.to_thread(request.app.state.lm_decoder.decodificar, datos)   # en un hilo
 
     return {
         "texto_reconstruido": decoded.texto_reconstruido,

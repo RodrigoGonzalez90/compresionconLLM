@@ -16,7 +16,7 @@ docker info &>/dev/null       || err "El daemon de Docker no está corriendo."
 # Leer puerto del .env para mostrarlo en los mensajes
 PORT=$(grep '^PORT=' .env 2>/dev/null | cut -d= -f2 | tr -d ' ' || echo 8001)
 NODE_ID=$(grep '^NODE_ID=' .env 2>/dev/null | cut -d= -f2 | tr -d ' ' || echo nodo-1)
-MODELO=$(grep '^MODELO=' .env 2>/dev/null | cut -d= -f2 | tr -d ' ' || echo phi3:mini)
+MODELO=$(grep '^MODELO=' .env 2>/dev/null | cut -d= -f2 | tr -d ' ' || echo qwen2.5:0.5b)
 
 usage() {
     echo -e "${BOLD}Meshstatic — Un nodo, un Docker${NC}"

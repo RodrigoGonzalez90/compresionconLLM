@@ -112,14 +112,26 @@ def sync_en_segundo_plano(st, url: str) -> None:
         t.add_done_callback(_tareas_sync.discard)
 
 
-async def aprender_par(st, request: Request, nombre: str = "", declarada: Optional[str] = None) -> None:
-    """Actualiza (o crea) el canal de retorno hacia el nodo que nos está llamando."""
+async def asignar_huerfanos(st, canal, iid: Optional[str]) -> None:
+    """Los mensajes de un par que llegaron antes de tener canal pasan a la conversación de ese canal."""
+    if canal is None or not iid:
+        return
+    for m in st.store.listar():
+        if not m.canal_id and m.par_instancia == iid:
+            await st.store.actualizar(m.id, canal_id=canal.id)
+
+
+async def aprender_par(st, request: Request, nombre: str = "", declarada: Optional[str] = None):
+    """Actualiza (o crea) el canal de retorno hacia el nodo que nos está llamando.
+
+    Devuelve el canal de ese nodo (para ubicar sus mensajes en su conversación), o None si todavía no hay uno.
+    """
     from api.routes.ws import manager as ws_manager
 
     iid = request.headers.get(H_INSTANCIA)
     nombre = unquote(request.headers.get(H_NOMBRE, "")).strip() or nombre
     if iid == instancia_id():
-        return   # somos nosotros mismos (canal que apunta al propio nodo)
+        return None   # somos nosotros mismos (canal que apunta al propio nodo)
     try:
         puerto = int(request.headers.get(H_PUERTO, ""))
     except ValueError:
@@ -133,9 +145,16 @@ async def aprender_par(st, request: Request, nombre: str = "", declarada: Option
             url = None
     if not url:
         if iid:
+            vinculado = st.gestor_canales.por_instancia(iid)
+            if vinculado is not None:
+                # No pude deducir la dirección de esta llamada (p. ej. el handshake no declara URL), pero ya tengo
+                # un canal vinculado a este nodo por su ID: sé cómo responderle y no hay nada que pedirle al usuario.
+                st.pares_pendientes.pop(iid, None)
+                await asignar_huerfanos(st, vinculado, iid)
+                return vinculado
             st.pares_pendientes[iid] = {"nombre": nombre, "puerto": puerto or 8001}
             await ws_manager.broadcast("par_sin_direccion", {"instancia": iid, "nombre": nombre})
-        return
+        return None
 
     gestor = st.gestor_canales
     st.pares_pendientes.pop(iid, None)
@@ -157,11 +176,14 @@ async def aprender_par(st, request: Request, nombre: str = "", declarada: Option
             log.info("Par %s cambió de dirección: %s → %s", canal.nombre, viejo, url)
             await ws_manager.broadcast("canales_actualizados", canal.to_dict())
             sync_en_segundo_plano(st, url)
-        return
+        await asignar_huerfanos(st, canal, iid)
+        return canal
 
     nuevo = await gestor.crear(nombre or f"par-{(iid or url)[:6]}", url)
     gestor.marcar_auto(nuevo)
     if iid:
         gestor.vincular(nuevo, iid)
+    await asignar_huerfanos(st, nuevo, iid)
     await ws_manager.broadcast("canales_actualizados", {"nuevo": nuevo.to_dict()})
     sync_en_segundo_plano(st, url)
+    return nuevo

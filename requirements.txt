@@ -10,6 +10,9 @@ huggingface_hub>=0.22.0
 # Backend llama.cpp (logprobs nativos, CPU)
 llama-cpp-python
 
+# Genera el GGUF con vocabulario podado a partir del original (src/vocab_prune.py)
+gguf>=0.10.0
+
 # Transporte LoRa (puerto serie)
 pyserial>=3.5
 

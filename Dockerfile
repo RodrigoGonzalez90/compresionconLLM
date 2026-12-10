@@ -6,8 +6,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     NODE_ID=nodo-1 \
     PEER_URL="" \
-    BACKEND=ollama \
-    MODELO="phi3:mini" \
+    BACKEND=llamacpp \
+    MODELO="qwen2.5:0.5b" \
+    VOCAB_PODA=es29k \
+    LM_ARIT=1 \
+    LM_TOP_K_ARIT=256 \
+    LM_MEMORIA=1 \
     PORT=8000 \
     HF_HOME=/app/.cache/huggingface \
     OLLAMA_HOST=http://ollama:11434
@@ -42,6 +46,7 @@ RUN if [ "$LLAMA_BUILD" = "generic" ]; then \
 COPY src/ ./src/
 COPY api/ ./api/
 COPY web/ ./web/
+COPY vocab/ ./vocab/
 
 RUN mkdir -p .cache
 

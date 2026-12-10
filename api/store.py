@@ -83,10 +83,17 @@ class MensajeStore:
                 return True
         return False
 
-    async def limpiar(self) -> int:
+    async def limpiar(self, canal_ids: Optional[set] = None) -> int:
+        """Borra todo el historial, o solo los mensajes cuyo canal esté en `canal_ids` ('' = sin canal)."""
         async with self._lock:
-            n = len(self._store)
-            self._store.clear()
+            if canal_ids is None:
+                n = len(self._store)
+                self._store.clear()
+            else:
+                borrar = [i for i, m in self._store.items() if m.canal_id in canal_ids]
+                for i in borrar:
+                    del self._store[i]
+                n = len(borrar)
             self._save()
         return n
 

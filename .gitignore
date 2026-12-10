@@ -27,6 +27,9 @@ env/
 *.bin
 models/
 
+# Muestra de español descargada (9 MB; se regenera con investigacion/scripts/descargar_muestra.py)
+investigacion/datos/muestra_es.json
+
 # Outputs generados (se regeneran ejecutando el notebook)
 notebooks/stats_comparison.png
 notebooks/metricas_lossless_v2.png
@@ -44,3 +47,9 @@ notebooks/toa_lora.png
 # OS
 .DS_Store
 Thumbs.db
+
+# corpus de español para elegir el vocabulario (grande, se descarga con scripts/descargar_corpus_es.py)
+investigacion/datos/corpus_es/
+
+# estado de ejecución del nodo (identificador de instancia)
+data/

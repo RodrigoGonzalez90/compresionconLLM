@@ -10,7 +10,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from api.peers import sondear, sync_en_segundo_plano
+from api.peers import asignar_huerfanos, sondear, sync_en_segundo_plano
 from api.routes.ws import manager as ws_manager
 from src.sync import instancia_id
 
@@ -23,7 +23,11 @@ class DireccionRequest(BaseModel):
 
 @router.get("/pendientes")
 async def pendientes(request: Request):
-    return [{"instancia": k, **v} for k, v in request.app.state.pares_pendientes.items()]
+    st = request.app.state
+    # Un par con un canal ya vinculado por su ID no está pendiente (puede quedar un aviso viejo en memoria)
+    for iid in [k for k in st.pares_pendientes if st.gestor_canales.por_instancia(k) is not None]:
+        st.pares_pendientes.pop(iid, None)
+    return [{"instancia": k, **v} for k, v in st.pares_pendientes.items()]
 
 
 @router.post("/pendientes/{instancia}/direccion", status_code=201)
@@ -52,6 +56,7 @@ async def resolver(instancia: str, body: DireccionRequest, request: Request):
         gestor.marcar_auto(canal)
     gestor.vincular(canal, instancia)
     st.pares_pendientes.pop(instancia, None)
+    await asignar_huerfanos(st, canal, instancia)   # sus mensajes pendientes pasan a esta conversación
     await ws_manager.broadcast("canales_actualizados", {"nuevo": canal.to_dict()})
     sync_en_segundo_plano(st, host)
     return {**canal.to_dict(), "verificado": remoto == instancia}

@@ -4,8 +4,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      args:
-        LLAMA_BUILD: ${LLAMA_BUILD:-native}   # generic = mismos logits en x86 y ARM (~8x más lento) · native = rápido
     image: meshstatic:latest
     container_name: meshstatic-${NODE_ID}
     ports:
@@ -14,8 +12,17 @@ services:
       NODE_ID:     ${NODE_ID}
       PEER_URL:    ""
       OWN_URL:     http://${HOST_IP:-host.docker.internal}:${PORT}
-      BACKEND:     ${BACKEND:-ollama}
-      MODELO:      ${MODELO}
+      BACKEND:     ${BACKEND:-llamacpp}
+      MODELO:      ${MODELO:-qwen2.5:0.5b}
+      # Vocabulario podado (es29k) y codificador aritmético: configuración óptima de la
+      # investigación (ver investigacion/README.md). VOCAB_PODA=none / LM_ARIT=0 los apagan.
+      VOCAB_PODA:  ${VOCAB_PODA:-es29k}
+      LM_ARIT:     ${LM_ARIT:-1}
+      # Tamaño de la tabla del aritmético (tokens más probables + escape). 256 comprime ~7 % más que 64
+      # (investigacion/README.md). Ambos nodos deben coincidir; si no, el par cae a rank o a texto crudo.
+      LM_TOP_K_ARIT: ${LM_TOP_K_ARIT:-256}
+      # Memoria adaptativa por par (aprende el estilo de cada emisor). LM_MEMORIA=0 la apaga.
+      LM_MEMORIA:  ${LM_MEMORIA:-1}
       PORT:        8000
       OLLAMA_HOST: http://ollama:11434
     volumes:

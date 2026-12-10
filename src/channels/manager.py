@@ -160,6 +160,13 @@ class GestorCanales:
         return next((c for c in self._canales.values()
                      if c.tipo == "http" and iid and c.peer_instancia == iid), None)
 
+    def por_direccion_radio(self, medio_id: str, direccion) -> Optional[Canal]:
+        """Canal de radio/serie hacia la dirección `direccion` (p. ej. el 2 de un nodo LoRa) en ese medio."""
+        d = str(direccion).strip()
+        return next((c for c in self._canales.values()
+                     if c.tipo != "http" and (c.medio_id or "lora") == medio_id
+                     and str(c.peer_url).strip() == d), None)
+
     def por_url(self, url: str) -> Optional[Canal]:
         url = url.rstrip("/")
         return next((c for c in self._canales.values()

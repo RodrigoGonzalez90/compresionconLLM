@@ -110,6 +110,10 @@ aside{border-right:1px solid var(--border);display:flex;flex-direction:column;ov
 .e-error_tx{background:#2a1515;color:var(--red);}
 .e-error_rx{background:#2a1515;color:var(--red);}
 .e-recibido{background:#1a2a1e;color:var(--green);}
+.e-verificando{background:#1a2035;color:var(--blue);}
+.e-en_cola{background:#2a2415;color:#facc15;}
+.bubble-detalle{font-size:11px;color:var(--muted);font-style:italic;margin-top:4px;}
+.canal-badge{background:var(--blue);color:#fff;border-radius:99px;font-size:10px;padding:1px 6px;margin-left:6px;font-weight:600;}
 
 .msg-del{position:absolute;top:6px;right:6px;background:none;border:none;color:transparent;cursor:pointer;font-size:11px;padding:2px 5px;border-radius:4px;transition:all .15s;line-height:1;}
 .msg-wrap:hover .msg-del{color:var(--muted);}
@@ -506,6 +510,8 @@ textarea:focus{border-color:var(--blue);}
 
 <script>
 let nodeId = "", canalActivo = null, ws = null, tipoCanal = "http";
+const mensajes = new Map();   // todos los mensajes por id, en orden de llegada; cada canal muestra solo los suyos
+const noLeidos = {};          // mensajes nuevos de canales que no están abiertos, por conversación
 let canales = [], enviando = false;
 let medios = [], mediosTipos = [], medioForm = null, puertosCache = [];
 let syncPares = {}, syncLocal = null, paresPend = [];
@@ -572,12 +578,8 @@ async function init() {
   cargarSync();
   cargarPendientes();
   const msgs = await fetchJSON("/api/mensajes");
-  box.innerHTML = "";
-  if (msgs?.length) {
-    [...msgs].reverse().forEach(m => renderMsg(m));
-  } else {
-    box.innerHTML = '<div class="empty"><div class="empty-icon">📡</div><div>Sin mensajes aún</div></div>';
-  }
+  (msgs || []).slice().reverse().forEach(m => mensajes.set(m.id, m));   // la API los entrega del más nuevo al más viejo
+  pintarMensajes();
   conectarWS();
   setInterval(cargarMedios, 10000);
 }
@@ -612,6 +614,7 @@ async function cargarCanales() {
   canales = await fetchJSON("/api/canales") || [];
   pintarCanales();
   if (canales.length && !canalActivo) selCanal(canales[0]);
+  else pintarMensajes();   // cambió qué canales apuntan a un mismo nodo: puede cambiar qué conversación se ve
 }
 
 function pendientesHTML() {
@@ -652,11 +655,13 @@ function pintarCanales() {
       ? `<span class="canal-tipo-tag ct-lora">${esc(m?.icono || "📻")} ${esc(etiquetaCanal(c))}${c.peer_url && c.peer_url !== "0" ? ":" + esc(c.peer_url) : ""}</span>`
       : `<span class="canal-tipo-tag ct-http">HTTP</span>`;
     const urlStr = radio ? "" : esc(c.peer_url);
+    const nl = noLeidos[claveConversacion(c)] || 0;
+    const badge = nl && canalActivo?.id !== c.id ? `<span class="canal-badge">${nl}</span>` : "";
     return `
     <div class="canal-item${canalActivo?.id===c.id?' active':''}" onclick='selCanalById("${c.id}")'>
       <div class="${dotCls}"></div>
       <div class="canal-info">
-        <div class="canal-name">${esc(nombreCanal(c))}</div>
+        <div class="canal-name">${esc(nombreCanal(c))}${badge}</div>
         <div class="canal-url" style="display:flex;align-items:center;gap:4px;margin-top:2px;">
           ${tipTag}<span>${urlStr}</span>
         </div>
@@ -682,7 +687,9 @@ function selCanal(c) {
   document.getElementById("canalUrl").textContent = radio ? `${etiquetaCanal(c)} → ${c.peer_url}` : c.peer_url;
   document.getElementById("hintCanal").textContent = `Canal: ${c.nombre} (${etiquetaCanal(c)})`;
   document.getElementById("txtMsg").placeholder = `Mensaje para ${c.nombre}…`;
+  noLeidos[claveConversacion(c)] = 0;
   pintarCanales();
+  pintarMensajes();   // muestra solo la conversación de este canal
   actualizarSyncChip();
   // Canal de red sin verificar (p. ej. creado por un mensaje entrante): sincronizar al abrirlo
   if (!radio && !syncDe(c)) sincronizarCanal(c, true);
@@ -762,6 +769,7 @@ async function delCanal(id) {
     actualizarSyncChip();
   }
   pintarCanales();
+  pintarMensajes();
 }
 
 // ── Modal editar canal ─────────────────────────────────────────────────────
@@ -1043,6 +1051,7 @@ async function exportarMsh() {
       n_tokens:           nTokens,
       encoding:           `archivo/${modo}`,
       direccion:          "saliente",
+      canal_id:           canalActivo?.id || "",
       nodo_origen:        document.querySelector(".badge")?.textContent?.replace("nodo: ","") || "yo",
       nodo_destino:       fn,
       timestamp:          new Date().toISOString(),
@@ -1103,6 +1112,7 @@ async function importarMsh(input) {
       n_tokens:            0,
       encoding:            `archivo/${d.modo}`,
       direccion:           "entrante",
+      canal_id:            canalActivo?.id || "",
       nodo_origen:         file.name,
       timestamp:           new Date().toISOString(),
       decode_ms:           d.decode_ms,
@@ -1149,7 +1159,15 @@ async function enviar() {
       ta.value = savedTxt;
       onTxtInput(ta);
       let msg = `Error ${res.status} al enviar`;
-      try { const e = await res.json(); if (e.detail) msg = String(e.detail); } catch {}
+      try {
+        const e = await res.json();
+        // FastAPI devuelve los errores de validación (422) como una lista de objetos: String() mostraba "[object Object]"
+        if (Array.isArray(e.detail)) {
+          msg = e.detail.map(d => (d.type === "string_too_long" && d.ctx && d.ctx.max_length)
+            ? `El mensaje supera el máximo de ${d.ctx.max_length} caracteres (tiene ${savedTxt.length})`
+            : d.msg).join(" · ");
+        } else if (e.detail) msg = String(e.detail);
+      } catch {}
       showToast(msg, "err");
     }
   } catch {
@@ -1165,21 +1183,61 @@ async function enviar() {
 
 async function eliminarMensaje(id) {
   await fetch(`/api/mensajes/${id}`, {method:"DELETE"});
-  const el = document.getElementById("m-" + id);
-  if (el) el.remove();
-  if (!document.getElementById("messages").querySelector(".msg-wrap")) {
-    document.getElementById("messages").innerHTML = '<div class="empty"><div class="empty-icon">📡</div><div>Sin mensajes aún</div></div>';
-  }
+  mensajes.delete(id);
+  pintarMensajes();
 }
 
+// "Limpiar" borra solo la conversación abierta (los mensajes de los demás canales no se tocan)
 async function limpiarHistorial() {
-  await fetch("/api/mensajes", {method:"DELETE"});
-  document.getElementById("messages").innerHTML = '<div class="empty"><div class="empty-icon">📡</div><div>Sin mensajes aún</div></div>';
+  const ids = [...idsConversacion(canalActivo), ""];   // "" = mensajes todavía sin canal, que se ven en todos
+  await fetch("/api/mensajes?" + ids.map(i => "canal_id=" + encodeURIComponent(i)).join("&"), {method:"DELETE"});
+  [...mensajes.values()].filter(m => mensajeEnCanal(m, canalActivo)).forEach(m => mensajes.delete(m.id));
+  pintarMensajes();
 }
 
 // ── Render mensajes ────────────────────────────────────────────────────────
-function renderMsg(msg) {
+// Varios canales pueden apuntar al mismo nodo (misma instancia): son una sola conversación.
+function idsConversacion(c) {
+  const ids = new Set();
+  if (!c) return ids;
+  ids.add(c.id);
+  if (c.peer_instancia) canales.forEach(x => { if (x.peer_instancia === c.peer_instancia) ids.add(x.id); });
+  return ids;
+}
+function claveConversacion(c) { return c.peer_instancia || c.id; }
+
+// ¿Se muestra este mensaje en el canal abierto? Los que todavía no tienen canal (llegaron de un nodo sin dirección)
+// se ven en todos hasta que se resuelva; con ningún canal abierto no se muestra nada.
+function mensajeEnCanal(msg, c) {
+  if (!c) return false;
+  if (!msg.canal_id) return true;
+  return idsConversacion(c).has(msg.canal_id);
+}
+
+function pintarMensajes() {
   const box = document.getElementById("messages");
+  const lista = [...mensajes.values()].filter(m => mensajeEnCanal(m, canalActivo));
+  if (!lista.length) {
+    box.innerHTML = `<div class="empty"><div class="empty-icon">📡</div><div>${canalActivo ? "Sin mensajes en este canal" : "Seleccioná un canal"}</div></div>`;
+    return;
+  }
+  box.innerHTML = lista.map(bubbleHTML).join("");
+  box.lastElementChild?.scrollIntoView({block: "end"});
+}
+
+function renderMsg(msg, nuevo = false) {
+  mensajes.set(msg.id, msg);   // el Map conserva el orden de llegada aunque se actualice un mensaje
+  const box = document.getElementById("messages");
+  if (!mensajeEnCanal(msg, canalActivo)) {
+    // Es de otra conversación: no se muestra aquí; si es nuevo y entrante, se marca en la lista de canales
+    const viejo = document.getElementById("m-" + msg.id);
+    if (viejo) viejo.remove();
+    if (nuevo && msg.direccion === "entrante") {
+      const c = canales.find(x => x.id === msg.canal_id);
+      if (c) { noLeidos[claveConversacion(c)] = (noLeidos[claveConversacion(c)] || 0) + 1; pintarCanales(); }
+    }
+    return;
+  }
   const empty = box.querySelector(".empty");
   if (empty) empty.remove();
   const old = document.getElementById("m-" + msg.id);
@@ -1230,12 +1288,20 @@ function bubbleHTML(msg) {
   const recon    = (msg.texto_reconstruido && msg.texto_reconstruido !== msg.texto_original)
     ? `<div class="bubble-recon">${esc(msg.texto_reconstruido)}</div>` : "";
 
+  // Mensaje todavía sin descomprimir (recibido en cola): no hay texto ni cifras que mostrar, solo el estado
+  const enCola   = msg.estado === "en_cola";
+  const detalle  = msg.detalle ? `<div class="bubble-detalle">${esc(msg.detalle)}</div>` : "";
+  const cuerpo   = enCola
+    ? `<div class="bubble-text" style="color:var(--muted)">Descomprimiendo…</div>`
+    : `<div class="bubble-text">${esc(msg.texto_original)}</div>`;
+
   return `<div class="msg-wrap ${out?'out':'in'}" id="m-${msg.id}">
     <div class="bubble">
       <div class="bubble-top"><span class="nodo-lbl">${lbl}</span>${epill}</div>
-      <div class="bubble-text">${esc(msg.texto_original)}</div>
+      ${cuerpo}
       ${recon}
-      <div class="bubble-meta">${bTag}${encTag}${ratioTag}${tokTag}${perfTag}</div>
+      ${detalle}
+      <div class="bubble-meta">${enCola ? bTag : bTag + encTag + ratioTag + tokTag + perfTag}</div>
       <button class="msg-del" onclick="eliminarMensaje('${msg.id}')" title="Eliminar mensaje">✕</button>
     </div>
   </div>`;
@@ -1575,10 +1641,18 @@ function syncDetalleHTML(c) {
         <div class="lora-status-row"><span class="lora-status-key">Muestra</span><span class="lora-status-val">${esc(r.muestra_tokens ?? "—")} tokens</span></div>
       </div>${cuando}`;
   }
-  return `<div class="sync-hero s-bad"><b>✖ No es posible sincronizar</b>
-    Motivo: ${esc(r.motivo || "perfiles incompatibles")}. Con este par los mensajes se envían en
-    <b style="display:inline;font-size:inherit;color:inherit">texto plano UTF-8, sin compresión</b>.
-    Para comprimir, ambos nodos deben usar el mismo modelo y versión de formato.</div>${cols}${cuando}`;
+  const arq = r.arquitectura;
+  return `<div class="sync-hero s-bad"><b>${arq ? "✖ Arquitecturas distintas: sin compresión" : "✖ No es posible sincronizar"}</b>
+    ${arq
+      ? `Este nodo y el par calculan los resultados del modelo de forma levemente distinta (${esc(r.motivo)}).
+         Como el compresor necesita que ambos calculen <i>exactamente</i> lo mismo, con este par no se puede comprimir.`
+      : `Motivo: ${esc(r.motivo || "perfiles incompatibles")}.`}
+    Los mensajes se envían igual, en <b style="display:inline;font-size:inherit;color:inherit">texto plano UTF-8, sin compresión</b>,
+    y llegan intactos.
+    ${arq
+      ? "Para comprimir, ambos nodos deben tener la misma arquitectura de procesador (x86 con x86, ARM con ARM) y el mismo modelo."
+      : "Para comprimir, ambos nodos deben usar el mismo modelo y versión de formato."}
+    ${r.delta != null ? `<br><span style="opacity:.7">Diferencia medida entre nodos: ${esc(r.delta)}</span>` : ""}</div>${cols}${cuando}`;
 }
 
 function abrirSyncModal() {
@@ -1626,8 +1700,9 @@ function conectarWS() {
     if (evento === "sync_actualizado")    cargarSync();
     if (evento === "nodo_actualizado")    { nodeId=data.node_id; document.getElementById("nodeBadge").textContent=nodeId; pintarCanales(); }
     if (evento === "bienvenida")          { nodeId=data.node_id; document.getElementById("nodeBadge").textContent=nodeId; }
-    if (evento === "nuevo_mensaje")       renderMsg(data);
+    if (evento === "nuevo_mensaje")       renderMsg(data, true);
     if (evento === "estado_actualizado")  renderMsg(data);
+    if (evento === "mensaje_eliminado")   { mensajes.delete(data.id); const el = document.getElementById("m-" + data.id); if (el) el.remove(); }
     if (evento === "canales_actualizados") { cargarCanales(); cargarPendientes(); }
   };
 }
